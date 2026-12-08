@@ -9,3 +9,35 @@
 .summary-scroll{max-height:80vh;border:1px solid var(--line);border-radius:12px}.summary-matrix{border-collapse:separate;border-spacing:0;width:100%}.summary-matrix thead th{position:sticky;top:0;z-index:2;background:#edf3e7;font-size:15px;text-transform:none;letter-spacing:normal;min-width:190px}.summary-matrix th:first-child,.summary-matrix td:first-child{position:sticky;left:0;background:#f4f8ef;min-width:220px;max-width:250px;z-index:1}.summary-matrix th:first-child{z-index:3}.summary-matrix td{vertical-align:top;min-width:185px;border-right:1px solid var(--line);font-size:16px}.summary-matrix td strong{font-size:18px;white-space:nowrap}.summary-matrix td small{display:block;font-size:14px;line-height:1.5;margin-top:6px}.summary-price-edit{display:grid;gap:10px;margin-top:16px;padding:10px;border-radius:8px}.summary-price-edit.is-dirty{background:#fff1d5}.summary-price-edit label{font-size:14px}.summary-price-edit input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;font-size:16px;border:1px solid #b8c9b0;border-radius:6px;padding:10px;background:#fff}.summary-route-cost+.summary-route-cost{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}.summary-matrix .summary-cpt{background:#f4f8ef;white-space:normal;vertical-align:middle;color:#526648}.summary-matrix td:last-child button{display:block;margin:0 0 8px}#summary-fx{font-size:16px}@media(max-width:650px){.summary-matrix th:first-child,.summary-matrix td:first-child{min-width:145px;max-width:155px}.summary-matrix td:first-child strong{white-space:normal;font-size:16px}}
 
 .freight-usd-only{grid-template-columns:1fr}
+
+/* Desktop workspace: more room for comparison, persistent navigation and clear row focus. */
+@media (min-width:1100px){
+  aside{width:200px;padding:28px 16px}
+  aside .brand{font-size:44px}
+  aside .workspace{margin-top:38px}
+  main{margin-left:200px;max-width:none;padding:0 28px 28px}
+  header{min-height:70px}
+  .intro{padding:24px 0 20px}
+  .intro h1{font-size:34px;margin:6px 0 10px}
+  #workspace .panel{padding:24px}
+  .tabs{position:sticky;top:0;z-index:10;padding:12px 0;margin-bottom:16px;background:#f3f5f0;border-bottom:1px solid var(--line)}
+  .tabs button{box-shadow:0 1px 2px #173e3608}
+  .filter-grid{gap:14px;margin-bottom:18px}
+  .view .panel-title{margin-bottom:20px}
+  .summary-scroll,.freight-scroll{scrollbar-gutter:stable;scrollbar-color:#97ab8c #eef3e8;scrollbar-width:auto}
+  .summary-matrix,.freight-matrix{font-variant-numeric:tabular-nums}
+  .summary-matrix th{white-space:normal;line-height:1.45}
+  .summary-matrix th:not(:first-child),.summary-matrix td:not(:first-child){min-width:170px}
+  .summary-matrix td:first-child strong{white-space:normal}
+  .summary-matrix td{padding-top:16px;padding-bottom:16px}
+  .summary-price-edit{margin-top:12px;padding:8px;gap:8px}
+  .summary-matrix tbody tr:hover>td,.summary-matrix tbody tr:focus-within>td{background:#f3f8ed}
+  .summary-matrix tbody tr:hover>td:first-child,.summary-matrix tbody tr:focus-within>td:first-child{background:#e5efda}
+  .freight-matrix tbody tr:hover>td,.freight-matrix tbody tr:focus-within>td{background:#f5f9f0}
+  .freight-matrix tbody tr:hover>th,.freight-matrix tbody tr:focus-within>th{background:#e5efda}
+  .freight-cell:focus-within{box-shadow:inset 0 0 0 2px #8eab65}
+  .freight-cell.is-dirty:focus-within{box-shadow:inset 0 0 0 2px #c29643}
+  .freight-footer{position:sticky;bottom:12px;z-index:5;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 20px #173e3612}
+  .freight-footer .primary{width:auto;min-width:220px;justify-content:center}
+  dialog{width:min(920px,90vw);padding:32px}
+}
