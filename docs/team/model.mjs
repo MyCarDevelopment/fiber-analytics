@@ -36,3 +36,6 @@ export function costForRoute(q,route,rate){
  if(!matchingRoutes(q,[route]).length||!rate||rate.route_id!==route.id||rate.snapshot?.warehouse!==route.warehouse)return null;
  return landed({...q,snapshot:{...q.snapshot,route_id:route.id,warehouse:route.warehouse}},rate);
 }
+
+// Current truck calculations are USD-only; historical rate records remain intact.
+export const currentFreightRate=(route,rate)=>rate&&route.kind==='FCA'?{...rate,rub:0}:rate;

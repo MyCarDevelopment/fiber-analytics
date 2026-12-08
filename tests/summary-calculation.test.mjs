@@ -13,6 +13,7 @@ const state={suppliers:[uz,cn,ir],quotes:[quote(uz,.85),quote(cn,9.2),quote(ir,1
 const a=summaryCalculation(uz,state,fx,{asOf});assert.equal(a.destinations.length,5);assert.equal(a.base.net,85);assert.equal(a.options.length,2);assert.ok(Math.abs(a.options[0].cost.net-(85+225000/22000))<1e-9);assert.ok(Math.abs(a.options[1].cost.net-(85+375000/22000))<1e-9);assert.equal(a.destinations.find(d=>d.warehouse==='Краснодар').options.length,0);
 const b=summaryCalculation(cn,state,fx,{asOf});assert.ok(Math.abs(b.options[0].cost.net-(9.2*14+(4250*100+400000)/26800))<1e-9);assert.ok(Math.abs(b.options[0].cost.gross-b.options[0].cost.net*1.22)<1e-9);
 const c=summaryCalculation(ir,state,fx,{asOf});assert.equal(c.base.net,175);assert.equal(c.base.freight,0);assert.equal(c.options.length,0);assert.equal(c.base.gross,213.5);
+state.rates[0].rub=50000;assert.ok(Math.abs(summaryCalculation(uz,state,fx,{asOf}).options[0].cost.net-(85+225000/22000))<1e-9);assert.equal(state.rates[0].rub,50000,'historical RUB is preserved');
 const noFx=summaryCalculation(uz,state,null,{asOf});assert.equal(noFx.base,null);assert.equal(noFx.options.length,0);assert.equal(noFx.q.usd_rate,999,'saved historical quote is untouched');
 assert.equal(summaryCalculation(uz,state,fx,{asOf,warehouse:'Иваново'}).destinations.length,1);
 state.rates.push({...state.rates[0],id:'future',quote_date:'2099-01-01',usd:1});assert.equal(summaryCalculation(uz,state,fx,{asOf}).options[0].rate.id,'ekbrate');

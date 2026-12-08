@@ -3,7 +3,7 @@ import {summaryCalculation} from './summary-calculation.mjs';
 import {renderFreightGrid,clearFreightGrid,hasFreightDrafts} from './freight-grid.mjs';
 import {renderAnalytics,clearAnalytics} from './analytics-view.mjs';
 import * as api from './api.mjs';
-import {roles,warehouses,groups,today,ordered,latest,sameTerms,priceChange,age,landed,numeric,loginToEmail,emailToLogin,baseCost,matchingRoutes,costForRoute,normalizedPoint} from './model.mjs';
+import {roles,warehouses,groups,today,ordered,latest,sameTerms,priceChange,age,landed,numeric,loginToEmail,emailToLogin,baseCost,matchingRoutes,costForRoute,currentFreightRate,normalizedPoint} from './model.mjs';
 const $=s=>document.querySelector(s);
 const E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const fxNumber=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:4,maximumFractionDigits:6}).format(n);
@@ -19,7 +19,7 @@ function status(text,error=false){$('#status').textContent=text;$('#status').cla
 function requireV2(){if(state.workflow>=2)return true;status('Нужно обновление базы: выполните SQL-файл 002-shared-freight.sql по ссылке в уведомлении.',true);return false;}
 function error(e){status(e.message||'Не удалось выполнить действие',true);}
 function button(text,fn){const b=E('button',text);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await fn();}catch(e){error(e);}finally{b.disabled=false;}});return b;}
-function hidePrivate(){summaryDrafts.clear();summarySaving.clear();clearFreightGrid();clearAnalytics();authGeneration++;me=null;state={suppliers:[],routes:[],quotes:[],rates:[],members:[],days:7,workflow:1};$('#workspace').hidden=true;$('#auth').hidden=false;$('#logout').hidden=true;$('#change-password').hidden=true;$('#account').textContent='';for(const id of ['#summary-body','#supplier-cards','#route-cards','#member-list','#edit-form'])$(id).replaceChildren();if($('#editor').open)$('#editor').close();}
+function hidePrivate(){summaryDrafts.clear();summarySaving.clear();clearFreightGrid();clearAnalytics();authGeneration++;me=null;state={suppliers:[],routes:[],quotes:[],rates:[],members:[],days:7,workflow:1};$('#workspace').hidden=true;$('#auth').hidden=false;$('#logout').hidden=true;$('#change-password').hidden=true;$('#account').textContent='';for(const id of ['#summary-body','#supplier-cards','#member-list','#edit-form'])$(id).replaceChildren();if($('#editor').open)$('#editor').close();}
 window.addEventListener('beforeunload',e=>{if(hasFreightDrafts()||hasSummaryDrafts()){e.preventDefault();e.returnValue='';}});
 window.addEventListener('team-session-ended',()=>{hidePrivate();status('Сессия завершена. Войдите снова.',true);});
 function connectionUI(){const ready=api.configured();$('#not-configured').hidden=ready;$('#login-form button').disabled=!ready;$('#connection').open=!ready;$('#connection').hidden=ready;}
@@ -80,27 +80,22 @@ function deliveryDialog(s){
  if(q.snapshot.basis==='CPT'){box.append(E('p',`Иран, CPT: доставка до ${q.snapshot.point} уже включена. Повторно фрахт не начисляется.`,'full'));return;}
  box.append(E('p',`Пункт отгрузки: ${q.snapshot.point}. Показаны только совпадающие пункты и типы фрахта.`,'note full'));
  const routes=matchingRoutes(q,state.routes),scroll=E('div',undefined,'table-scroll full'),table=E('table'),head=E('tr');for(const title of ['Склад / маршрут','Фрахт за транспорт','Дата','Без / с НДС, ₽/кг'])head.append(E('th',title));const th=E('thead');th.append(head);table.append(th);const body=E('tbody');
- for(const route of routes){const rate=latestRate(route.id),cost=costForRoute(q,route,rate),row=E('tr');const dest=E('td',route.warehouse);dest.append(E('small',route.origin));const charge=E('td',rate?`${money(rate.usd)} USD + ${money(rate.rub)} RUB`:'Нет ставки');if(rate)charge.append(E('small',`${rate.status} · ${rate.note}`));row.append(dest,charge,E('td',rate?freshness(rate.quote_date):'—',rate&&age(rate.quote_date)>state.days?'stale':''),E('td',cost?`${money(cost.net)} / ${money(cost.gross)}`:'Не рассчитано'));body.append(row);}table.append(body);scroll.append(table);box.append(scroll);
+ for(const route of routes){const rate=latestRate(route.id),cost=costForRoute(q,route,currentFreightRate(route,rate)),row=E('tr');const dest=E('td',route.warehouse);dest.append(E('small',route.origin));const charge=E('td',rate?(route.kind==='FCA'?`${money(rate.usd)} USD`:`${money(rate.usd)} USD + ${money(rate.rub)} RUB`):'Нет ставки');if(rate)charge.append(E('small',`${rate.status} · ${rate.note}`));row.append(dest,charge,E('td',rate?freshness(rate.quote_date):'—',rate&&age(rate.quote_date)>state.days?'stale':''),E('td',cost?`${money(cost.net)} / ${money(cost.gross)}`:'Не рассчитано'));body.append(row);}table.append(body);scroll.append(table);box.append(scroll);
  if(!routes.length)box.append(E('p','Нет подходящих маршрутов. В общих фрахтах укажите точный пункт отгрузки и нужный тип.','note full'));
 }
+$('#show-deleted-suppliers').addEventListener('change',renderSuppliers);
+async function setSupplierActive(s,active){if(!canEdit()||!owns(s))throw Error('Нет доступа к поставщику');if(!active&&!confirm(`Удалить «${s.name}» из рабочих списков? История цен сохранится; поставщика можно восстановить.`))return;await api.update('fa_suppliers',s.id,{active});summaryDrafts.delete(s.id);await load();status(active?'Поставщик восстановлен.':'Поставщик удалён из рабочих списков.');}
 function renderSuppliers(){
  const box=$('#supplier-cards');box.replaceChildren();
- for(const s of state.suppliers.filter(s=>s.active)){
+ for(const s of state.suppliers.filter(s=>s.active||$('#show-deleted-suppliers').checked)){
   const q=latest(state.quotes,'supplier_id',s.id),card=E('article',undefined,'card');card.append(E('h3',s.name),E('p',`${s.material} · ${s.fiber_group}\n${s.country} · ${s.basis}\n${s.point} · загрузка ${s.weight} кг\nОтветственный: ${person(s.owner_email)}`),E('div',q?`${money(q.price)} ${q.snapshot.currency}/кг`:'Нет цены','price'),E('p',q?`Проверено: ${freshness(q.quote_date)}`:'Добавьте первую котировку',q&&age(q.quote_date)>state.days?'stale':''));
-  const actions=E('div',undefined,'actions');if(canEdit()&&owns(s)){
-   actions.append(button('Обновить цену',()=>quoteDialog(s)),button('Без изменений',()=>confirmQuote(s)),button('Условия',()=>supplierDialog(s)));
-   if(s.route_id){const route=state.routes.find(r=>r.id===s.route_id);if(route)actions.append(button('Обновить фрахт',()=>rateDialog(route)));}
-  }actions.append(button('История',()=>historyDialog(s)));card.append(actions);box.append(card);
+  if(!s.active)card.append(E('p','Удалён из рабочих списков','note'));
+  const actions=E('div',undefined,'actions');if(canEdit()&&owns(s)&&s.active){
+   actions.append(button('Обновить цену',()=>quoteDialog(s)),button('Без изменений',()=>confirmQuote(s)),button('Условия',()=>supplierDialog(s)),button('Удалить',()=>setSupplierActive(s,false)));
+  }if(!s.active&&canEdit()&&owns(s))actions.append(button('Восстановить',()=>setSupplierActive(s,true)));actions.append(button('История',()=>historyDialog(s)));card.append(actions);box.append(card);
  }if(!box.children.length)box.append(E('p','Поставщиков пока нет. Добавьте карточку материала или попросите руководителя назначить её вам.','note'));
 }
-function renderRoutes(){
- renderFreightGrid({state,me,person,onHistory:rateHistory,onSaved:load});
- const box=$('#route-cards');box.replaceChildren();for(const r of state.routes.filter(r=>r.active&&(!r.kind||!r.loading_point))){
-  const rate=latestRate(r.id),related=state.suppliers.filter(s=>s.active&&s.route_id===r.id),card=E('article',undefined,'card');
-  card.append(E('h3',`${r.kind==='sea'?'Морской':r.kind==='FCA'?'FCA':'Укажите тип'} · ${r.origin} → ${r.warehouse}`),E('p',`Пункт отгрузки: ${r.loading_point||'не указан'}\nПоследнее обновление: ${person(rate?.created_by||r.updated_by||r.owner_email)}`),E('div',rate?`${money(rate.usd)} USD + ${money(rate.rub)} RUB`:'Нет ставки','price'),E('p',rate?`${freshness(rate.quote_date)} · ${rate.status}\n${rate.note}`:'Внесите ставку за машину или контейнер'),E('p','Общая ставка для всех менеджеров.',rate&&age(rate.quote_date)>state.days?'stale':'note'));
-  const actions=E('div',undefined,'actions');if(me)actions.append(button('Обновить ставку',()=>rateDialog(r)),button('Условия',()=>routeDialog(r)));actions.append(button('История',()=>rateHistory(r)));card.append(actions);box.append(card);
- }box.hidden=!box.children.length;
-}
+function renderRoutes(){renderFreightGrid({state,me,person,onHistory:rateHistory,onSaved:load});}
 function renderAdmin(){if(me.role!=='lead')return;const box=$('#member-list');box.replaceChildren();for(const m of state.members){const div=E('div');div.append(E('span',`${m.name} · ${emailToLogin(m.email)} · ${roles[m.role]}${m.active?'':' · отключён'}`),button('Изменить',()=>{const f=$('#member-form');f.elements.login.value=emailToLogin(m.email);for(const k of ['name','role'])f.elements[k].value=m[k];f.elements.active.value=String(m.active);}));box.append(div);}$('#settings-form').elements.days.value=state.days;}
 function render(){renderSummary();renderSuppliers();renderRoutes();renderAdmin();}
 function openDialog(title){$('#dialog-title').textContent=title;$('#dialog-status').textContent='';$('#edit-form').replaceChildren();$('#editor').showModal();}
@@ -135,9 +130,6 @@ function quoteDialog(s){
  submitDialog(async v=>{for(const k of ['price','usd_rate','vat_rate',...(s.currency==='CNY'?['cny_rate']:[])])v[k]=numeric(v[k],k,{zero:k==='vat_rate',max:k==='vat_rate'?100:1000000});await api.insert('fa_quotes',{...v,cny_rate:s.currency==='CNY'?v.cny_rate:null,supplier_id:s.id,card_version:s.updated_at});});
 }
 async function confirmQuote(s){if(!requireV2())return;const q=latest(state.quotes,'supplier_id',s.id);if(!q)throw Error('Сначала внесите первую котировку');if(!sameTerms(s,q.snapshot))throw Error('Условия карточки изменились. Внесите новую котировку обычным способом.');if(!confirm(`Подтвердить ${q.price} ${q.snapshot.currency}/кг и прежние курсы на сегодня? ${fxText(q)}. Фрахт обновляется отдельно.`))return;await api.insert('fa_quotes',{supplier_id:s.id,card_version:s.updated_at,quote_date:today(),price:q.price,usd_rate:q.usd_rate,cny_rate:s.currency==='CNY'?q.cny_rate:null,vat_rate:q.vat_rate,source_quote_id:q.id,note:'Цена и курсы подтверждены без изменений'});await reload();}
-function rateDialog(route){
- if(!requireV2())return;if(!route.kind||!route.loading_point)throw Error('Сначала укажите тип и пункт отгрузки в «Условиях» маршрута');const r=latestRate(route.id);openDialog(`Фрахт · ${route.origin} → ${route.warehouse}`);field('usd','USD за машину / контейнер',{type:'number',value:r?.usd??0,min:0,max:10000000});field('rub','RUB — отдельная часть ставки',{type:'number',value:r?.rub??0,min:0,max:1000000000});field('quote_date','Дата актуальности',{type:'date',value:today(),max:today()});field('status','Тип ставки',{options:['Ориентир','Предложение','Факт'],value:r?.status||'Предложение'});field('note','Перевозчик, загрузка и состав услуг',{type:'textarea',value:r?.note||'',required:false,maxLength:1000,full:true});$('#edit-form').append(E('p','Ставка применяется ко всем связанным предложениям. Укажите полный маршрут и проверьте, что USD и RUB не дублируют друг друга. Старые значения останутся в истории.','note full'));submitDialog(async v=>{v.usd=numeric(v.usd,'USD',{zero:true,max:10000000});v.rub=numeric(v.rub,'RUB',{zero:true,max:1000000000});await api.insert('fa_freight_rates',{...v,route_id:route.id,card_version:route.updated_at});});
-}
 function historyDialog(s){
  openDialog(`История · ${s.name}`);editAction=null;const box=$('#edit-form');box.style.display='block';$('#editor').addEventListener('close',()=>{box.style.display='';},{once:true});const quotes=ordered(state.quotes.filter(q=>q.supplier_id===s.id));
  const comparable=quotes.filter(q=>sameTerms(q.snapshot,quotes[0]?.snapshot)).slice(0,30).reverse();if(comparable.length>1){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 600 140');svg.classList.add('history-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','Изменение сопоставимой цены поставщика; значения и даты перечислены ниже');const vals=comparable.map(q=>Number(q.price)),min=Math.min(...vals),max=Math.max(...vals),line=document.createElementNS(ns,'polyline');line.setAttribute('points',vals.map((v,i)=>`${20+i*560/(vals.length-1)},${max===min?70:120-(v-min)*100/(max-min)}`).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#638050');line.setAttribute('stroke-width','3');svg.append(line);box.append(svg,E('p',`График: до 30 последних котировок с условиями последней записи, ${quotes[0].snapshot.currency}/кг.`,'note'));}

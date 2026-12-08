@@ -1,7 +1,7 @@
 name: Update weekly Brent data
 on:
   schedule:
-    - cron: '17 18 * * 5'
+    - cron: '17 18 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,9 @@ jobs:
         with:
           node-version: '22'
       - name: Fetch official data and aggregate completed weeks
-        run: node scripts/update-oil.mjs
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 40 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU' --output "$RUNNER_TEMP/brent.csv"
+          node scripts/update-oil.mjs "$RUNNER_TEMP/brent.csv"
       - name: Commit only public oil observations
         id: commit
         run: |
@@ -36,6 +38,7 @@ jobs:
           git add docs/market/oil.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update public weekly Brent observations'
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
