@@ -16,8 +16,14 @@ async function raw(path,{method='GET',body,auth=false,returning=false}={}){
  const headers={apikey:connection.key,'Content-Type':'application/json'};
  if(returning)headers.Prefer='return=representation';
  if(auth){await refresh();if(!session?.access_token)throw Error('Войдите по почте');headers.Authorization=`Bearer ${session.access_token}`;}
- const r=await fetch(`${connection.url}${path}`,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
- const text=await r.text();let result;try{result=text?JSON.parse(text):null;}catch{throw Error('Сервис вернул неожиданный ответ');}
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),25000);
+ let r,text;
+ try{
+ r=await fetch(`${connection.url}${path}`,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});
+ text=await r.text();
+ }catch(e){if(e.name==='AbortError')throw Error('Supabase не ответил за 25 секунд. Повторите вход.');throw Error('Не удалось связаться с Supabase. Попробуйте другую сеть и повторите вход.');}finally{clearTimeout(timeout);}
+ let result;try{result=text?JSON.parse(text):null;}catch{throw Error('Сервис вернул неожиданный ответ');}
  if(!r.ok){if(auth&&r.status===401){remember(null);window.dispatchEvent(new Event('team-session-ended'));}const code=result?.error_code||result?.code;if(code==='invalid_credentials'||(path.includes('grant_type=password')&&r.status===400))throw Error('Неверный логин или пароль, либо аккаунт ещё не создан');throw Error(result?.message||result?.msg||result?.error_description||`Ошибка сервиса (${r.status})`);}
  return result;
 }

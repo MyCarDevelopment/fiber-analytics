@@ -11,7 +11,7 @@ const fxNumber=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:4,maximum
 const money=n=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 let state={suppliers:[],routes:[],quotes:[],rates:[],members:[],days:7,workflow:1},me=null,view=['summary','suppliers','routes','analytics'].includes(window.location.hash.slice(1))?window.location.hash.slice(1):'summary',refreshing=false,editAction=null,authGeneration=0;
 let fxSnapshot=null,fxFetchedAt=0,fxRequest=null;const summaryDrafts=new Map(),summarySaving=new Set();
-async function loadFx(){if(fxRequest)return fxRequest;if(fxSnapshot&&Date.now()-fxFetchedAt<21600000)return fxSnapshot;fxRequest=(async()=>{try{const r=await fetch(new URL('../market/fx.json',import.meta.url),{cache:'no-cache'});if(!r.ok)throw Error();const value=validateCbr(await r.json());fxSnapshot=value;fxFetchedAt=Date.now();return value;}catch{return fxSnapshot;}finally{fxRequest=null;}})();return fxRequest;}
+async function loadFx(){if(fxRequest)return fxRequest;if(fxSnapshot&&Date.now()-fxFetchedAt<21600000)return fxSnapshot;fxRequest=(async()=>{try{const r=await fetch(new URL('../market/fx.json',import.meta.url),{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const value=validateCbr(await r.json());fxSnapshot=value;fxFetchedAt=Date.now();return value;}catch{return fxSnapshot;}finally{fxRequest=null;}})();return fxRequest;}
 const hasSummaryDrafts=()=>summaryDrafts.size>0||summarySaving.size>0;
 const canEdit=()=>['manager','lead'].includes(me?.role);
 const owns=row=>me?.role==='lead'||row.owner_email===me?.email;
@@ -25,7 +25,7 @@ window.addEventListener('beforeunload',e=>{if(hasFreightDrafts()||hasSummaryDraf
 window.addEventListener('team-session-ended',()=>{hidePrivate();status('Сессия завершена. Войдите снова.',true);});
 function connectionUI(){const ready=api.configured();$('#not-configured').hidden=ready;$('#login-form button').disabled=!ready;$('#connection').open=!ready;$('#connection').hidden=ready;}
 $('#connection-form').addEventListener('submit',e=>{e.preventDefault();try{const f=new FormData(e.target);api.configure(f.get('url'),f.get('key'));connectionUI();status('Подключение сохранено. Теперь войдите по логину и паролю.');}catch(err){error(err);}});
-$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await api.signIn(e.target.elements.login.value,e.target.elements.password.value);e.target.elements.password.value='';await load();if(me)status('Вход выполнен. Данные общей базы загружены.');}catch(err){error(err);}finally{b.disabled=false;}});
+$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{status('Проверка логина и пароля…');await api.signIn(e.target.elements.login.value,e.target.elements.password.value);e.target.elements.password.value='';status('Вход подтверждён. Загружаем данные кабинета…');await load();if(me)status('Вход выполнен. Данные общей базы загружены.');}catch(err){error(err);}finally{b.disabled=false;}});
 $('#logout').addEventListener('click',async()=>{hidePrivate();try{await api.signOut();}catch{}$('#login-form').reset();status('Вы вышли из общей базы.');});
 async function load(){
  if(refreshing)return;refreshing=true;const generation=authGeneration;
