@@ -2,16 +2,17 @@ import {today, warehouses} from './model.mjs';
 import {summaryCalculation} from './summary-calculation.mjs';
 
 const materials = ['RSnS белый', 'RSnS микс', 'HCS/HC белый', 'HCS/HC микс'];
-const origins = ['Ташкент', 'Ургут'];
-// USD per truck, in warehouse order. Rounded examples based on the supplied rate sheet.
+const origins = ['Ташкент', 'Ургут', 'Фергана', 'Коканд'];
+// USD per truck, in loading-point order. Rounded examples based on the supplied rate sheet.
 const truckRates = {
-  'Екатеринбург': [2300, 2400], 'Новосибирск': [2300, 2400],
-  'Краснодар': [2800, 2700], 'Иваново': [3800, 3800], 'Ратмирово': [3800, 3800]
+  'Екатеринбург': [2950, 2950, 4100, 4100], 'Новосибирск': [2950, 2950, 4100, 4100],
+  'Краснодар': [3800, 3800, 4350, 4350], 'Иваново': [4200, 4200, 4300, 4300], 'Ратмирово': [4000, 4000, 4200, 4200]
 };
 const companies = [
   ['Поставщик 1', 'Узбекистан', 'Ташкент'], ['Поставщик 2', 'Иран', 'Краснодар'],
   ['Поставщик 3', 'Узбекистан', 'Ургут'], ['Поставщик 4', 'Иран', 'Иваново'],
-  ['Поставщик 5', 'Узбекистан', 'Ташкент'], ['Поставщик 6', 'Иран', 'Ратмирово']
+  ['Поставщик 5', 'Узбекистан', 'Фергана'], ['Поставщик 6', 'Иран', 'Ратмирово'],
+  ['Поставщик 7', 'Узбекистан', 'Коканд']
 ];
 function weekDate(end, weeksAgo) {
   return new Date(Date.parse(end) - weeksAgo * 7 * 86400000).toISOString().slice(0, 10);
