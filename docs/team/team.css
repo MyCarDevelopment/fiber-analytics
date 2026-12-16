@@ -45,3 +45,9 @@
 .sample-company{border-top:1px solid var(--line);padding:22px 0}.sample-company h3{margin:0}.sample-company p{margin:4px 0 12px;color:var(--muted)}.sample-company table{font-variant-numeric:tabular-nums}.sample-company td,.sample-company th{min-width:100px;padding:10px 12px;text-align:right}.sample-company td:first-child,.sample-company th:first-child{text-align:left;min-width:140px}.sample-company td:nth-child(3){font-weight:700}.sample-company details{margin:8px 0 0;padding:0;border:0}.sample-company small{font-weight:400}
 
 .sample-list{display:grid;gap:22px;margin-top:24px}.sample-company{border:1px solid #d5dfce;border-radius:14px;padding:24px;background:#fff;box-shadow:0 3px 14px #173e3608}.sample-company h3{font-size:22px;color:#173e36}.sample-company>p{padding:10px 0 16px;border-bottom:1px solid var(--line);font-size:15px}.sample-company thead th{background:#edf3e7;font-size:14px;white-space:normal}.sample-company td:nth-child(3){background:#f2f7eb;font-size:18px}.sample-company td:last-child{border-left:2px solid #d2dfc5;font-weight:700}.sample-company details table td{font-size:14px;font-weight:400;background:white}.sample-company details{padding-top:12px}.sample-company details summary{color:#315136}.sample-company tbody tr:hover td{background:#f4f8ef}@media(max-width:650px){.sample-company{padding:16px}.sample-company h3{font-size:20px}}
+
+/* Keep all nomenclature columns equally weighted in the weekly history. */
+.sample-company details table tbody td:nth-child(3){font-weight:400;background:#fff;font-size:14px}
+.sample-company details table tbody td:last-child{border-left:0;font-weight:400}
+.sample-company details table thead th{font-weight:600}
+#sales-examples>.callout{border-left:4px solid #bc8e3f}

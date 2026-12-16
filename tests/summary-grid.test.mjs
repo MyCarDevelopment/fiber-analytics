@@ -26,7 +26,15 @@ $('#sample-destination').value='Иваново';$('#sample-destination').dispatc
 const sample=document.querySelector('.sample-company'), latestSample=sample.querySelector('tbody tr');
 assert.equal(latestSample.cells[0].textContent,'HCS/HC микс');assert.match(latestSample.cells[3].textContent,/^\+/);
 assert.equal(sample.querySelector('details tbody tr').lastElementChild.textContent,'4200');
-assert.match(document.querySelectorAll('.sample-company')[1].textContent,/CPT · доставка включена → Краснодар/);
+assert.match(document.querySelectorAll('.sample-company')[1].textContent,/CPT · доставка включена → Ратмирово/);
 assert.equal(writes,2);assert.equal($('#export-summary').hidden,true);
+assert.equal($('#sample-iran-destination').value,'Ратмирово');
+$('#sample-country').value='Иран';$('#sample-country').dispatchEvent(new Event('change'));
+assert.equal(document.querySelectorAll('.sample-company').length,3);
+const ratPrice=document.querySelector('.sample-company tbody tr').cells[2].textContent;
+$('#sample-iran-destination').value='Иваново';$('#sample-iran-destination').dispatchEvent(new Event('change'));
+const ivPrice=document.querySelector('.sample-company tbody tr').cells[2].textContent;
+assert.ok(Math.abs(Number(ivPrice.replace(',','.'))-Number(ratPrice.replace(',','.'))-.02)<1e-8);
+assert.match(document.querySelector('.sample-company details tbody tr').cells[0].textContent,/^\d{1,2} [а-я]{3} \d{4}$/);
 $('#summary-mode').value='real';$('#summary-mode').dispatchEvent(new Event('change'));assert.ok(row('Uzbek'));
 $('#logout').click();await wait(()=>$('#workspace').hidden&&$('#status').textContent==='Вы вышли из общей базы.');assert.equal($('#summary-body').children.length,0);dom.window.close();console.log('Passed summary DOM: all five destinations, FCA and FOB calculations, CPT single included-delivery result, inline price entry with CBR, VAT, destination filter, export and sign-out cleanup');

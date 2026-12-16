@@ -57,7 +57,8 @@ function summaryRows(){
 function freshness(date){return `${date}${age(date)>state.days?' · устарело':''}`;}
 function fxText(q){return q.snapshot.currency==='USD'?`USD ${q.usd_rate}`:`CNY ${q.cny_rate} · USD ${q.usd_rate}`;}
 for(const warehouse of warehouses) $('#sample-destination').append(new Option(warehouse,warehouse));
-for(const id of ['#summary-mode','#sample-period','#sample-material','#sample-destination']) $(id).addEventListener('change',renderSummary);
+$('#sample-destination').value='Ратмирово';
+for(const id of ['#summary-mode','#sample-period','#sample-material','#sample-destination','#sample-country','#sample-iran-destination']) $(id).addEventListener('change',renderSummary);
 function renderSummary(){
  const demo=$('#summary-mode').value==='demo';
  $('#summary-live').hidden=demo;

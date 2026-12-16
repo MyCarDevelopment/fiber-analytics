@@ -17,9 +17,10 @@ const companies = [
 function weekDate(end, weeksAgo) {
   return new Date(Date.parse(end) - weeksAgo * 7 * 86400000).toISOString().slice(0, 10);
 }
-export function salesExamples(end = today()) {
+export function salesExamples(end = today(), iranDestination = 'Ратмирово') {
   const state = {suppliers: [], quotes: [], routes: [], rates: []};
-  companies.forEach(([name, country, point], company) => {
+  companies.forEach(([name, country, loadingPoint], company) => {
+    const point = country === 'Иран' ? iranDestination : loadingPoint;
     materials.forEach((material, grade) => {
       const id = 'sample-' + company + '-' + grade;
       const supplier = {id, name, country, point, material, fiber_group: material.split(' ')[0],
@@ -30,7 +31,7 @@ export function salesExamples(end = today()) {
         const trend = [1, -1, 0, 2][(company + grade) % 4];
         const baseCents = [85, 80, 90, 82][grade];
         const supplierOffset = country === 'Иран' ? 16 + company : Math.floor(company / 2);
-        const cents = baseCents + supplierOffset + trend * (week - 11);
+        const cents = baseCents + supplierOffset + trend * (week - 11) + (country === 'Иран' && point === 'Иваново' ? 2 : 0);
         state.quotes.push({id: id + '-' + week, supplier_id: id, snapshot: supplier,
           quote_date: date, created_at: date, price: cents / 100, vat_rate: 22});
       }
@@ -50,6 +51,11 @@ export function salesExamples(end = today()) {
   return state;
 }
 const fmt = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const monthNames = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+export function sampleDate(value) {
+  const date = new Date(value + 'T00:00:00Z');
+  return date.getUTCDate() + ' ' + monthNames[date.getUTCMonth()] + ' ' + date.getUTCFullYear();
+}
 function element(tag, text) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -67,22 +73,26 @@ function addRow(body, cells) {
 }
 export function renderSalesExamples(fx) {
   const root = document.querySelector('#sales-examples');
-  const end = today(), state = salesExamples(end);
+  const end = today();
+  const iranDestination = document.querySelector('#sample-iran-destination').value;
+  const selectedCountry = document.querySelector('#sample-country').value;
+  const state = salesExamples(end, iranDestination);
   const warehouse = document.querySelector('#sample-destination').value;
   const grade = document.querySelector('#sample-material').value;
   const lag = Number(document.querySelector('#sample-period').value);
   const previousDate = weekDate(end, lag);
   const list = document.createDocumentFragment();
   for (const [name, country, point] of companies) {
+    if (selectedCountry && country !== selectedCountry) continue;
     const card = element('article');
     card.className = 'sample-company';
     card.append(element('h3', name + ' · ' + country));
     const offers = state.suppliers.filter(s => s.name === name && (!grade || s.material === grade));
     const first = offers[0];
-    const dest = first.basis === 'CPT' ? point : warehouse;
+    const dest = first.basis === 'CPT' ? iranDestination : warehouse;
     const delivery = first.basis === 'CPT' ? 'CPT · доставка включена' : 'FCA · ' + point;
     card.append(element('p', delivery + ' → ' + dest + ' · цены в USD/кг'));
-    const grid = table(['Волокно', 'Было · ' + previousDate, 'Сейчас · ' + end, 'Изменение', 'С доставкой до ' + dest + ', ₽/кг']);
+    const grid = table(['Волокно', 'Было · ' + sampleDate(previousDate), 'Сейчас · ' + sampleDate(end), 'Изменение', 'С доставкой до ' + dest + ', ₽/кг']);
     const body = grid.createTBody();
     for (const supplier of offers) {
       const calc = summaryCalculation(supplier, state, fx, {asOf: end, warehouse: dest});
@@ -103,10 +113,10 @@ export function renderSalesExamples(fx) {
       const date = weekDate(end, i);
       const cells = offers.map(s => fmt.format(state.quotes.find(q => q.supplier_id === s.id && q.quote_date === date).price));
       if (first.basis === 'FCA') cells.push(state.rates.find(r => r.route_id === point + dest && r.quote_date === date).usd);
-      addRow(rows, [date, ...cells]);
+      addRow(rows, [sampleDate(date), ...cells]);
     }
     const wrap = element('div');wrap.className = 'table-scroll';wrap.append(histories);details.append(wrap);card.append(details);list.append(card);
   }
   root.querySelector('.sample-list').replaceChildren(list);
-  root.querySelector('.sample-fx').textContent = fx ? 'Курс ЦБ РФ на ' + fx.date + ' · USD ' + fx.rates.USD + ' ₽' : 'Курс ЦБ РФ пока недоступен';
+  root.querySelector('.sample-fx').textContent = fx ? 'Курс ЦБ РФ на ' + sampleDate(fx.date) + ' · USD ' + fx.rates.USD + ' ₽' : 'Курс ЦБ РФ пока недоступен';
 }
