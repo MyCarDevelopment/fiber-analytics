@@ -1,3 +1,4 @@
+import {renderSalesExamples} from './sales-samples.mjs';
 import {validateCbr,quoteAtCbr} from './cbr.mjs';
 import {summaryCalculation} from './summary-calculation.mjs';
 import {renderFreightGrid,clearFreightGrid,hasFreightDrafts} from './freight-grid.mjs';
@@ -55,12 +56,21 @@ function summaryRows(){
 }
 function freshness(date){return `${date}${age(date)>state.days?' · устарело':''}`;}
 function fxText(q){return q.snapshot.currency==='USD'?`USD ${q.usd_rate}`:`CNY ${q.cny_rate} · USD ${q.usd_rate}`;}
+for(const warehouse of warehouses) $('#sample-destination').append(new Option(warehouse,warehouse));
+for(const id of ['#summary-mode','#sample-period','#sample-material','#sample-destination']) $(id).addEventListener('change',renderSummary);
 function renderSummary(){
+ const demo=$('#summary-mode').value==='demo';
+ $('#summary-live').hidden=demo;
+ $('#sales-examples').hidden=!demo;
+ $('#export-summary').hidden=demo;
+ if(demo){renderSalesExamples(fxSnapshot);return;}
+
  const body=$('#summary-body');body.replaceChildren();const selectedWarehouse=$('#filter-warehouse').value,destinations=selectedWarehouse?[selectedWarehouse]:warehouses,head=$('#summary-head');head.replaceChildren();for(const title of ['Поставщик / материал','Цена за кг','В рублях без фрахта / CPT',...destinations,'Дата цены','Действия']){const th=E('th',title);th.scope='col';head.append(th);}
  $('#summary-fx').textContent=fxSnapshot?`ЦБ РФ на ${fxSnapshot.date}: USD ${fxNumber(fxSnapshot.rates.USD)} ₽ · CNY ${fxNumber(fxSnapshot.rates.CNY)} ₽${age(fxSnapshot.date)>7?' · курс давно не обновлялся':''}`:'Курсы ЦБ РФ недоступны. Расчёт в рублях появится после загрузки курсов. Нажмите «Обновить».';
  for(const {s,q,previous,base,destinations:regional}of summaryRows()){
   const t=q?.snapshot||s,tr=E('tr'),name=E('td');name.append(E('strong',t.name),E('small',`${t.material} · ${t.country} · ${t.basis}`),E('small',`Отгрузка: ${t.point}`),E('small',person(s.owner_email)));
   const price=E('td'),delta=priceChange(q,previous);price.append(E('strong',q?`${money(q.price)} ${t.currency}/кг`:'Нет котировки'),E('small',delta===null?'Нет предыдущей сопоставимой цены':`${delta>0?'+':''}${money(delta)}%`,delta>0?'delta-up':delta<0?'delta-down':''));
+  if(previous && delta!==null)price.append(E('small',`Было ${money(previous.price)} ${t.currency}/кг · ${previous.quote_date}`));
   const editable=canEdit()&&owns(s)&&state.workflow>=2&&(!q||sameTerms(s,q.snapshot));
   if(editable){const draft=summaryDrafts.get(s.id),wrap=E('div',undefined,'summary-price-edit'),input=E('input');input.type='text';input.inputMode='decimal';input.placeholder=`Цена, ${s.currency}/кг`;input.value=draft?.price??(q?String(q.price):'');input.setAttribute('aria-label',`Цена ${s.name}, ${s.currency}/кг`);const vat=E('input');vat.type='text';vat.inputMode='decimal';vat.value=draft?.vat??String(q?.vat_rate??0);vat.setAttribute('aria-label',`НДС ${s.name}, %`);const vatLabel=E('label','НДС, %');vatLabel.append(vat);wrap.append(input,vatLabel);const save=button('Сохранить цену',()=>saveSummaryPrice(s,q));save.disabled=!draft||!fxSnapshot||summarySaving.has(s.id);for(const n of [input,vat]){n.disabled=summarySaving.has(s.id);n.addEventListener('input',()=>{const d={price:input.value,vat:vat.value};if(d.price===(q?String(q.price):'')&&d.vat===String(q?.vat_rate??0))summaryDrafts.delete(s.id);else summaryDrafts.set(s.id,d);wrap.classList.toggle('is-dirty',summaryDrafts.has(s.id));save.disabled=!summaryDrafts.has(s.id)||!fxSnapshot;});}wrap.classList.toggle('is-dirty',!!draft);wrap.append(save);price.append(wrap);}
   const total=E('td');appendSummaryCost(total,base);total.append(E('small',t.basis==='CPT'?`CPT: доставка включена до ${t.point}`:'Цена волокна без доставки'));if(q)total.append(E('small',`НДС ${q.vat_rate}%`));tr.append(name,price,total);

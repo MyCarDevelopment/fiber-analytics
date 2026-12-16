@@ -16,4 +16,17 @@ const edit=row('Uzbek').querySelector('input');edit.value='0.96';edit.dispatchEv
 // CNY quotes record both official CNY conversion and USD for freight.
 const chinaInput=row('China').querySelector('input');chinaInput.value='9.3';chinaInput.dispatchEvent(new Event('input'));[...row('China').querySelectorAll('button')].find(b=>b.textContent==='Сохранить цену').click();await wait(()=>writes===2);await wait(()=>row('China').textContent.includes('9,30'));
 let exportBlob;const originalCreate=URL.createObjectURL,originalRevoke=URL.revokeObjectURL;URL.createObjectURL=blob=>{exportBlob=blob;return 'blob:test';};URL.revokeObjectURL=()=>{};$('#filter-warehouse').value='';$('#filter-warehouse').dispatchEvent(new Event('input'));$('#export-summary').click();const csv=await exportBlob.text();assert.match(csv,/Дата курса ЦБ РФ/);assert.match(csv,/Екатеринбург/);assert.match(csv,/Иваново/);assert.match(csv,/"175"/);URL.createObjectURL=originalCreate;URL.revokeObjectURL=originalRevoke;
+$('#summary-mode').value='demo';$('#summary-mode').dispatchEvent(new Event('change'));
+assert.equal(document.querySelectorAll('.sample-company').length,6);
+assert.equal(document.querySelectorAll('.sample-company:first-child details tbody tr').length,12);
+assert.equal(document.querySelectorAll('.sample-company:first-child table:first-child tbody tr')[0].cells[0].textContent,'RSnS белый');
+$('#sample-period').value='4';$('#sample-period').dispatchEvent(new Event('change'));
+$('#sample-material').value='HCS/HC микс';$('#sample-material').dispatchEvent(new Event('change'));
+$('#sample-destination').value='Иваново';$('#sample-destination').dispatchEvent(new Event('change'));
+const sample=document.querySelector('.sample-company'), latestSample=sample.querySelector('tbody tr');
+assert.equal(latestSample.cells[0].textContent,'HCS/HC микс');assert.match(latestSample.cells[3].textContent,/^\+/);
+assert.equal(sample.querySelector('details tbody tr').lastElementChild.textContent,'3800');
+assert.match(document.querySelectorAll('.sample-company')[1].textContent,/CPT · доставка включена → Краснодар/);
+assert.equal(writes,2);assert.equal($('#export-summary').hidden,true);
+$('#summary-mode').value='real';$('#summary-mode').dispatchEvent(new Event('change'));assert.ok(row('Uzbek'));
 $('#logout').click();await wait(()=>$('#workspace').hidden&&$('#status').textContent==='Вы вышли из общей базы.');assert.equal($('#summary-body').children.length,0);dom.window.close();console.log('Passed summary DOM: all five destinations, FCA and FOB calculations, CPT single included-delivery result, inline price entry with CBR, VAT, destination filter, export and sign-out cleanup');

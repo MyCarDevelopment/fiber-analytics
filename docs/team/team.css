@@ -41,3 +41,5 @@
   .freight-footer .primary{width:auto;min-width:220px;justify-content:center}
   dialog{width:min(920px,90vw);padding:32px}
 }
+
+.sample-company{border-top:1px solid var(--line);padding:22px 0}.sample-company h3{margin:0}.sample-company p{margin:4px 0 12px;color:var(--muted)}.sample-company table{font-variant-numeric:tabular-nums}.sample-company td,.sample-company th{min-width:100px;padding:10px 12px;text-align:right}.sample-company td:first-child,.sample-company th:first-child{text-align:left;min-width:140px}.sample-company td:nth-child(3){font-weight:700}.sample-company details{margin:8px 0 0;padding:0;border:0}.sample-company small{font-weight:400}
