@@ -28,8 +28,9 @@ export function salesExamples(end = today()) {
       for (let week = 0; week < 12; week++) {
         const date = weekDate(end, 11 - week);
         const trend = [1, -1, 0, 2][(company + grade) % 4];
-        const cents = 93 + company * 2 + [7, -4, 17, 2][grade] + (country === 'Иран' ? 16 : 0)
-          + trend * week + (week === 6 ? 2 : 0);
+        const baseCents = [85, 80, 90, 82][grade];
+        const supplierOffset = country === 'Иран' ? 16 + company : Math.floor(company / 2);
+        const cents = baseCents + supplierOffset + trend * (week - 11);
         state.quotes.push({id: id + '-' + week, supplier_id: id, snapshot: supplier,
           quote_date: date, created_at: date, price: cents / 100, vat_rate: 22});
       }
@@ -80,8 +81,8 @@ export function renderSalesExamples(fx) {
     const first = offers[0];
     const dest = first.basis === 'CPT' ? point : warehouse;
     const delivery = first.basis === 'CPT' ? 'CPT · доставка включена' : 'FCA · ' + point;
-    card.append(element('p', delivery + ' → ' + dest));
-    const grid = table(['Волокно', previousDate, end, 'Изменение', 'До ' + dest + ', ₽/кг']);
+    card.append(element('p', delivery + ' → ' + dest + ' · цены в USD/кг'));
+    const grid = table(['Волокно', 'Было · ' + previousDate, 'Сейчас · ' + end, 'Изменение', 'С доставкой до ' + dest + ', ₽/кг']);
     const body = grid.createTBody();
     for (const supplier of offers) {
       const calc = summaryCalculation(supplier, state, fx, {asOf: end, warehouse: dest});
