@@ -7,15 +7,9 @@
   "sourceUrl": "https://fred.stlouisfed.org/series/DCOILBRENTEU",
   "downloadUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU",
   "aggregation": "Среднее доступных дневных наблюдений завершённой календарной недели, минимум 3 дня. Дата — понедельник.",
-  "fetchedAt": "2026-12-16T08:42:01.950Z",
-  "latestObservation": "2026-12-04",
+  "fetchedAt": "2026-12-17T00:18:40.723Z",
+  "latestObservation": "2026-12-11",
   "observations": [
-    {
-      "date": "2023-12-11",
-      "value": 75.578,
-      "count": 5,
-      "lastObservation": "2023-12-15"
-    },
     {
       "date": "2023-12-18",
       "value": 80.154,
@@ -945,6 +939,12 @@
       "value": 99.126,
       "count": 5,
       "lastObservation": "2026-12-04"
+    },
+    {
+      "date": "2026-12-07",
+      "value": 93.49,
+      "count": 5,
+      "lastObservation": "2026-12-11"
     }
   ]
 }
