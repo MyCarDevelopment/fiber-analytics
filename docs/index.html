@@ -547,7 +547,7 @@ body.table-expanded { overflow: hidden; }
 #cost-workspace:fullscreen .table-tools,
 #cost-workspace.is-expanded .table-tools { margin-top: 0; }
 .supplier-filters { grid-template-columns: 1.2fr 1fr 1fr; }
-#quotes .chart-scroll svg { min-width: 360px; max-height: 220px; }
+#quotes .chart-scroll svg { min-width: 480px; max-height: none; }
 #quotes .chart-panel { padding: 16px; margin-bottom: 12px; }
 #quotes .chart-panel h2 { font-size: 16px; margin-bottom: 8px; }
 #quotes .chart-readout { margin-top: 10px; font-size: 12px; }
@@ -558,6 +558,23 @@ body.table-expanded { overflow: hidden; }
   .supplier-filters>label:first-child { grid-column: 1/-1; }
   #cost-workspace.is-expanded { padding: 14px; }
 }
+
+#statistics .chart-scroll svg { min-width: 360px; max-height: 220px; }
+#quotes .chart-point:focus, #quotes .chart-point:hover { stroke: #263744; stroke-width: 2; outline: none; }
+.chart-legend .fiber-legend { font-weight: 700; color: #263744; }
+.chart-legend .fiber-legend i { height: 5px; }
+.quote-explanation { border: 1px solid var(--line); background: #fff; padding: 18px 20px; border-radius: 6px; margin-bottom: 20px; }
+.comparison-period { margin: 0 0 14px; font-size: 14px; }
+.raw-movements { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.raw-movements span { display: block; font-size: 14px; color: var(--muted); }
+.raw-movements strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.supplier-explanation { display: grid; grid-template-columns: minmax(200px,1fr) 2fr; gap: 20px; padding: 14px 0; border-bottom: 1px solid #edf0f2; }
+.supplier-explanation:last-child { border: 0; padding-bottom: 0; }
+.supplier-explanation strong { font-size: 14px; }
+.supplier-explanation p { font-size: 14px; margin: 0; }
+.pricing-help { margin: 18px 0; font-size: 14px; }
+.pricing-help summary { cursor: pointer; color: #3e586d; }
+@media(max-width:650px){.supplier-explanation { grid-template-columns: 1fr; gap: 6px; }.raw-movements { gap: 10px; }.raw-movements strong { font-size: 19px; }}
 </style></head>
 <body>
 <header class="topbar"><a class="brand" href="#cost">FIBER <span>ANALYTICS</span></a><span>Китай · FOB · поставки волокна</span></header>
@@ -591,10 +608,10 @@ body.table-expanded { overflow: hidden; }
 <div class="heading"><h1>Сырьё и LMF 180</h1><p>PTA и MEG — значения из вашего обзора за 4, 11 и 18 декабря 2026 года. Единицы приняты CNY/т. IPA (изофталевая кислота) и цены поставщиков — демонстрационные.</p></div>
 <div class="quote-toolbar"><label>Отображение<select id="quote-view"><option value="prices">Цены</option><option value="index">Динамика · общая база 100</option></select></label><details class="supplier-choices"><summary>Поставщики LMF 180 для сравнения</summary><div id="quote-selection"></div></details></div>
 <p id="quote-message" class="hint" role="status"></p>
-<div class="quote-charts" id="quote-price-charts"><article class="chart-panel"><h2>Сырьё · CNY/т</h2><div id="raw-chart"></div></article><article class="chart-panel"><h2>LMF 180 · CNY/кг</h2><div id="fiber-chart"></div></article></div>
+<div id="quote-explanation" class="quote-explanation"></div><p class="hint">LMF 180 выделен толстыми сплошными линиями и квадратными точками. Сырьё — тонкими пунктирными линиями.</p><div class="quote-charts" id="quote-price-charts"><article class="chart-panel"><h2>Сырьё · CNY/т</h2><div id="raw-chart"></div></article><article class="chart-panel"><h2>LMF 180 · CNY/кг</h2><div id="fiber-chart"></div></article></div>
 <article class="chart-panel" id="quote-index-panel" hidden><h2>Изменение от общей базовой даты, индекс</h2><div id="quote-index-chart"></div></article>
 <p class="hint">Индекс 100 соответствует первой общей дате наблюдений. Сравнение динамики помогает обсуждать цену; оно не учитывает рецептуру LMF, курс и условия поставки.</p>
-<details class="quote-data"><summary>Данные котировок и локальные сценарии</summary><p class="hint">Изменённые значения сохраняются в этом браузере и помечаются как локальный сценарий.</p><div class="table-scroll"><table><thead><tr><th>Неделя</th><th>PTA, CNY/т</th><th>MEG, CNY/т</th><th>IPA, CNY/т</th><th>Источник</th></tr></thead><tbody id="quote-rows"></tbody></table></div></details>
+<details class="pricing-help"><summary>Как сырьё влияет на LMF 180</summary><p class="hint">PTA и MEG используются для производства полиэфира. IPA может входить в сополиэфирную часть низкоплавкого волокна. Рост компонентов при прочих равных повышает сырьевую часть затрат. Влияние на конкретную марку LMF зависит от рецептуры, доли первичного и вторичного сырья, запасов и времени пересмотра цены. Совпадение графиков само по себе не доказывает причину изменения цены.</p></details><details class="quote-data"><summary>Данные котировок и локальные сценарии</summary><p class="hint">Изменённые значения сохраняются в этом браузере и помечаются как локальный сценарий.</p><div class="table-scroll"><table><thead><tr><th>Неделя</th><th>PTA, CNY/т</th><th>MEG, CNY/т</th><th>IPA, CNY/т</th><th>Источник</th></tr></thead><tbody id="quote-rows"></tbody></table></div></details>
 </section>
 </main>
 <dialog id="calculation-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><div><h2 id="dialog-title"></h2><p id="dialog-subtitle"></p></div><button id="close-dialog" aria-label="Закрыть расчёт">×</button></div><p class="route-line" id="dialog-route"></p><div class="result-grid" id="dialog-totals"></div><div class="table-scroll"><table class="breakdown"><thead><tr><th>Статья</th><th>Расчёт</th><th>Себестоимость, ₽/кг</th></tr></thead><tbody id="breakdown"></tbody></table></div><p class="hint" id="dialog-note"></p></dialog>
@@ -672,17 +689,18 @@ function lineChart(container,series,unit,{compact=false}={}) {
   const readout=document.createElement('p');readout.className='chart-readout';readout.setAttribute('aria-live','polite');readout.textContent='Наведите на точку или нажмите её, чтобы увидеть цену и дату.';
   for(const line of usable) {
     const sorted=[...line.points].sort((a,b)=>a.date.localeCompare(b.date));
-    svg.append(node('polyline',{points:sorted.map(p=>x(p.date)+','+y(p.value)).join(' '),fill:'none',stroke:line.color,'stroke-width':2.5}));
+    svg.append(node('polyline',{points:sorted.map(p=>x(p.date)+','+y(p.value)).join(' '),fill:'none',stroke:line.color,'stroke-width':line.role==='fiber'?4.5:1.8,'stroke-dasharray':line.role==='raw'?'6 4':'none','data-series-role':line.role||'history'}));
     for(const p of sorted) {
       const label=line.name+' · '+formatDate(p.date)+' · '+number(p.value)+' '+unit;
-      const point=node('circle',{cx:x(p.date),cy:y(p.value),r:4,fill:line.color,tabindex:0,'aria-label':label});point.append(node('title',{},label));
+      const shape=line.role==='fiber'?{x:x(p.date)-5,y:y(p.value)-5,width:10,height:10,rx:1}:{cx:x(p.date),cy:y(p.value),r:3.5};
+      const point=node(line.role==='fiber'?'rect':'circle',{...shape,fill:line.color,stroke:'#fff','stroke-width':1,class:'chart-point',tabindex:0,'aria-label':label});point.append(node('title',{},label));
       for(const event of ['pointerenter','focus','click'])point.addEventListener(event,()=>readout.textContent=label);
       svg.append(point);
     }
   }
   const scroll=document.createElement('div');scroll.className='chart-scroll';scroll.append(svg);container.append(scroll);
   const legend=document.createElement('div');legend.className='chart-legend';
-  for(const line of usable) {const label=document.createElement('span');const swatch=document.createElement('i');swatch.style.background=line.color;label.append(swatch,document.createTextNode(line.name));legend.append(label);}
+  for(const line of usable) {const label=document.createElement('span');if(line.role==='fiber')label.className='fiber-legend';const swatch=document.createElement('i');swatch.style.background=line.color;label.append(swatch,document.createTextNode(line.name));legend.append(label);}
   container.append(legend,readout);
 }
 
@@ -1008,7 +1026,7 @@ function renderStatistics() {
       const item=element('div');item.append(element('small',label),element('strong',value));$('#history-summary').append(item);
     }
   }
-  lineChart($('#history-chart'),[{name:offer.name+' · '+offer.material,color:'#42668c',points:dailyPoints(visible)}],'CNY/кг');
+  lineChart($('#history-chart'),[{name:offer.name+' · '+offer.material,color:'#42668c',points:dailyPoints(visible)}],'CNY/кг',{compact:true});
   for(const record of [...visible].reverse()) {
     const index=all.indexOf(record),previous=all[index-1],difference=previous?record.price-previous.price:null;
     const row=element('tr');
@@ -1047,19 +1065,48 @@ function renderQuoteEditor() {
     row.append(source);$('#quote-rows').append(row);
   }
 }
+function renderQuoteExplanation(raw,fiber) {
+  const root=$('#quote-explanation');root.replaceChildren();
+  if(!fiber.length)return;
+  const series=[...raw,...fiber];
+  const dates=raw[0].points.map(p=>p.date).filter(date=>series.every(line=>line.points.some(p=>p.date===date))).sort();
+  if(dates.length<2){root.append(element('p','Для анализа изменений нужны две общие даты.'));return;}
+  const first=dates[0],last=dates.at(-1);
+  const change=line=>{
+    const before=line.points.find(p=>p.date===first).value,after=line.points.find(p=>p.date===last).value;
+    return (after/before-1)*100;
+  };
+  root.append(element('p','Изменения за общий период '+formatDate(first)+' — '+formatDate(last),'comparison-period'));
+  const cards=element('div',undefined,'raw-movements');
+  for(const line of raw){const value=change(line),card=element('div');card.append(element('span',line.name),element('strong',(value>0?'+':'')+money(value)+'%',value>0?'price-up':value<0?'price-down':''));cards.append(card);}
+  root.append(cards);
+  const pta=change(raw[0]),meg=change(raw[1]);
+  for(const line of fiber) {
+    const value=change(line);
+    let explanation='Динамика сырья разнонаправленная. Для оценки предложения уточните состав LMF и долю каждого компонента.';
+    if(pta>0&&meg>0&&value>0)explanation='Рост PTA и MEG совпадает с ростом LMF. Удорожание сырья может объяснять часть изменения цены поставщика.';
+    else if(pta<0&&meg<0&&value>0)explanation='PTA и MEG дешевеют, а LMF дорожает. Стоит запросить обоснование: состав, IPA, сроки закупки сырья и условия предложения.';
+    else if(pta<0&&meg<0&&value<0)explanation='PTA, MEG и LMF снижаются. Направление изменений совпадает; величина снижения зависит от состава и затрат производителя.';
+    else if(pta>0&&meg>0&&value<0)explanation='Сырьё дорожает, а предложение LMF снижается. Проверьте срок действия, спецификацию и условия оплаты.';
+    else if(Math.abs(value)<.001)explanation='Цена LMF не изменилась. Поставщик мог ещё не пересмотреть предложение после изменения сырья.';
+    const row=element('div',undefined,'supplier-explanation');
+    row.append(element('strong',line.name+' · '+(value>0?'+':'')+money(value)+'%'),element('p',explanation));root.append(row);
+  }
+}
 function renderQuotes() {
-  const raw=[['pta','PTA','#42668c'],['meg','MEG','#b57b42'],['ipa','IPA · демо','#4b877e']].map(([key,name,color])=>({name,color,points:state.benchmarks.map(row=>({date:row.date,value:row[key]}))}));
+  const raw=[['pta','PTA','#42668c'],['meg','MEG','#b57b42'],['ipa','IPA · демо','#4b877e']].map(([key,name,color])=>({name,color,role:'raw',points:state.benchmarks.map(row=>({date:row.date,value:row[key]}))}));
   const colors=['#7b628f','#af6373','#64727c'];
-  const fiber=state.offers.filter(offer=>selectedQuotes.has(offer.id)).map((offer,index)=>({name:offer.name+' · LMF 180',color:colors[index],points:dailyPoints(state.history[offer.id])}));
+  const fiber=state.offers.filter(offer=>selectedQuotes.has(offer.id)).map((offer,index)=>({name:offer.name+' · LMF 180',color:colors[index],role:'fiber',points:dailyPoints(state.history[offer.id])}));
+  renderQuoteExplanation(raw,fiber);
   const indexMode=$('#quote-view').value==='index';
   $('#quote-price-charts').hidden=indexMode;$('#quote-index-panel').hidden=!indexMode;
   $('#quote-message').textContent=fiber.length?'':'Выберите поставщиков LMF 180 для сравнения.';
   if(indexMode) {
     const indexed=fiber.length?normalizeSeries([...raw,...fiber]):[];
-    lineChart($('#quote-index-chart'),indexed,'индекс',{compact:true});
+    lineChart($('#quote-index-chart'),indexed,'индекс');
     if(fiber.length&&!indexed.length)$('#quote-message').textContent='Для индекса нужна общая базовая дата.';
   } else {
-    lineChart($('#raw-chart'),raw,'CNY/т',{compact:true});lineChart($('#fiber-chart'),fiber,'CNY/кг',{compact:true});
+    lineChart($('#raw-chart'),raw,'CNY/т');lineChart($('#fiber-chart'),fiber,'CNY/кг');
   }
 }
 
