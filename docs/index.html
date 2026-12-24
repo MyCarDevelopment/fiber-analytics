@@ -465,12 +465,76 @@ dialog {
 }
 
 }
+
+/* Compact working tables and restrained charts. */
+:root {
+  --green: #293f50;
+  --muted: #69767f;
+  --line: #dce1e5;
+  color: #263744;
+  background: #f5f6f7;
+}
+.topbar { padding-top: 20px; padding-bottom: 20px; }
+.demo-note { background: #fff; border: 1px solid var(--line); border-left: 3px solid #8999a4; color: #596771; border-radius: 4px; }
+nav { gap: 4px; margin-bottom: 26px; }
+nav button { border-radius: 4px; }
+h1 { font-size: 29px; letter-spacing: -.7px; }
+.rates-bar, .settings, .table-scroll { border-radius: 6px; }
+.cost-table th, th { background: #edf0f2; color: #51616d; }
+.cost-table th:first-child, .cost-table td:first-child { background: #f6f8f9; }
+.cost-button { background: #f5f8fa; border-color: #dce4e9; font-size: 16px; border-radius: 4px; }
+.cost-button:hover { background: #e7eef4; border-color: #a0b6c8; }
+.cost-table td { padding-top: 11px; padding-bottom: 11px; }
+.filters { grid-template-columns: 1fr 1.1fr .8fr .8fr 1.1fr; }
+.history-link { padding: 3px 0; margin-top: 6px; background: transparent; border: 0; border-radius: 0; font-size: 12px; color: #526b80; text-decoration: underline; }
+.history-link:hover { background: transparent; color: #1f405d; }
+.history-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin: 24px 0; }
+.history-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 22px; }
+.history-summary>div { padding: 16px 18px; background: white; border: 1px solid var(--line); border-radius: 4px; }
+.history-summary strong { display: block; font-size: 21px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.chart-panel { padding: 20px; border: 1px solid var(--line); border-radius: 6px; background: white; margin-bottom: 22px; min-width: 0; }
+.chart-panel h2 { font-size: 17px; margin: 0 0 18px; }
+.chart-scroll { overflow-x: auto; }
+.chart-scroll svg { display: block; width: 100%; min-width: 480px; }
+.chart-scroll svg circle { cursor: pointer; }
+.chart-scroll svg circle:hover, .chart-scroll svg circle:focus { r: 6; stroke: #233847; stroke-width: 2; outline: none; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: #586875; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.chart-legend i { width: 22px; height: 3px; display: inline-block; }
+.chart-readout { min-height: 22px; margin: 14px 0 0; font-size: 13px; color: #596c7a; }
+.quote-toolbar { display: flex; align-items: flex-start; gap: 24px; margin: 24px 0; flex-wrap: wrap; }
+.quote-toolbar>label { width: 270px; }
+.supplier-choices { padding-top: 28px; flex: 1; min-width: 250px; }
+.supplier-choices summary, .quote-data summary { cursor: pointer; color: #3e586d; font-size: 14px; }
+#quote-selection { display: grid; grid-template-columns: repeat(3,minmax(150px,1fr)); gap: 10px; padding: 18px 0; }
+#quote-selection label { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 400; }
+#quote-selection input { display: inline-block; width: 17px; height: 17px; min-height: 0; margin: 0; accent-color: #405f77; }
+.quote-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.quote-data { margin: 14px 0; padding: 18px 0; border-top: 1px solid var(--line); }
+#quote-rows input { min-width: 110px; }
+.price-up { color: #a15e43; font-weight: 600; }
+.price-down { color: #34715c; font-weight: 600; }
+#history-rows td:nth-child(n+2):not(:last-child) { text-align: right; }
+@media(max-width:1200px) {
+  .filters { grid-template-columns: repeat(3,1fr); }
+  .quote-charts { grid-template-columns: 1fr; }
+}
+@media(max-width:650px) {
+  nav { flex-wrap: wrap; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .history-filters { grid-template-columns: 1fr 1fr; }
+  .history-filters>label:first-child { grid-column: 1/-1; }
+  .history-summary { grid-template-columns: 1fr; gap: 8px; }
+  .history-summary strong { font-size: 20px; }
+  #quote-selection { grid-template-columns: 1fr 1fr; }
+  .chart-panel { padding: 14px; }
+}
 </style></head>
 <body>
 <header class="topbar"><a class="brand" href="#cost">FIBER <span>ANALYTICS</span></a><span>Китай · FOB · поставки волокна</span></header>
 <main>
 <div class="demo-note"><strong>Демонстрационные данные.</strong> Поставщики, цены и оценочные расходы условные. Изменения сохраняются в этом браузере.</div>
-<nav aria-label="Разделы"><button data-tab="cost" aria-current="true">Себестоимость</button><button data-tab="suppliers">Поставщики</button><button data-tab="freight">Фрахты</button></nav>
+<nav aria-label="Разделы"><button data-tab="cost" aria-current="true">Себестоимость</button><button data-tab="suppliers">Поставщики</button><button data-tab="freight">Фрахты</button><button data-tab="statistics">Статистика</button><button data-tab="quotes">Котировки</button></nav>
 <p id="message" role="status"></p>
 <section id="cost">
 <div class="heading"><div><h1>Себестоимость по складам</h1><p>Выберите номенклатуру и нажмите на стоимость, чтобы открыть расчёт.</p></div></div>
@@ -480,13 +544,29 @@ dialog {
 <h2>Расходы и налоги</h2><div class="field-grid" id="expenses"></div>
 <p class="hint">Модель для согласования: таможенная стоимость = FOB + море + страхование. Расчётный НДС начисляется на товар, всю доставку, страхование, пошлину, сбор и банк. Фактическую базу ввозного НДС и НДС услуг следует подтвердить бухгалтерией.</p>
 </div>
-<div class="filters"><label>Номенклатура<select id="material-filter"><option value="">Все виды волокна</option><option>LMF 110</option><option>LMF 180</option><option>HCS/HC</option></select></label><label>Поставщик / порт<input id="supplier-filter" type="search" placeholder="Название или порт"></label><label>Суммы в таблице<select id="vat-view"><option value="net">Без НДС</option><option value="gross">С НДС</option></select></label><label>Порядок<select id="sort"><option value="supplier">По поставщику</option><option value="price">Цена FOB по возрастанию</option><option value="rat">Себестоимость · Ратмирово</option><option value="ekb">Себестоимость · Екатеринбург</option><option value="nsk">Себестоимость · Новосибирск</option></select></label></div>
+<div class="filters"><label>Номенклатура<select id="material-filter"><option value="">Все виды волокна</option><option>LMF 110</option><option>LMF 180</option><option>HCS/HC</option></select></label><label>Наименование поставщика<input id="supplier-filter" type="search" placeholder="Название поставщика"></label><label>Порт<select id="port-filter"><option value="">Все порты</option><option>Шанхай</option><option>Нинбо</option></select></label><label>Суммы в таблице<select id="vat-view"><option value="net">Без НДС</option><option value="gross" selected>С НДС</option></select></label><label>Порядок<select id="sort"><option value="supplier">По поставщику</option><option value="price">Цена FOB по возрастанию</option><option value="rat">Себестоимость · Ратмирово</option><option value="ekb">Себестоимость · Екатеринбург</option><option value="nsk">Себестоимость · Новосибирск</option></select></label></div>
 <p class="table-caption" id="offer-count"></p>
 <div class="table-scroll cost-scroll"><table class="cost-table"><thead><tr><th>Поставщик / порт</th><th>Волокно / цвет</th><th>Загрузка, кг</th><th>Цена FOB,<br>CNY/кг</th><th>Ратмирово<br><small>₽/кг</small></th><th>Екатеринбург<br><small>₽/кг</small></th><th>Новосибирск<br><small>₽/кг</small></th></tr></thead><tbody id="cost-rows"></tbody></table></div>
 <p class="hint">Стоимость рассчитывается по порту отгрузки поставщика: море до Владивостока, ЖД до выбранного региона и автовывоз до склада. Нажмите на сумму для просмотра всех расходов.</p>
 </section>
 <section id="suppliers" hidden><h1>Поставщики</h1><p>10 условных компаний, у каждой три предложения. Цена FOB указана в юанях за килограмм.</p><div class="table-scroll"><table><thead><tr><th>Поставщик</th><th>Номенклатура</th><th>Цвет</th><th>Порт отгрузки</th><th>FOB, CNY/кг</th><th>Макс. загрузка, кг</th><th>Условия оплаты</th></tr></thead><tbody id="supplier-rows"></tbody></table></div></section>
-<section id="freight" hidden><h1>Доставка по направлениям</h1><p>Ставки за контейнер. Единая цепочка для каждого порта и склада.</p><div class="table-scroll"><table><thead><tr><th>Порт погрузки</th><th>Порт прибытия</th><th>Склад</th><th>Море, USD</th><th>ЖД, RUB</th><th>Автовывоз, RUB</th><th>Основание</th></tr></thead><tbody id="freight-rows"></tbody></table></div><p class="hint">Морская ставка 3 950 USD и часть доставки по РФ 395 000 RUB до Москвы взяты из вашего обзора. Для презентации 395 000 RUB отнесены к ЖД. Ставки ЖД до Екатеринбурга и Новосибирска и автовывоз — редактируемые оценки, требующие подтверждения перевозчиком.</p></section>
+<section id="freight" hidden><h1>Доставка по направлениям</h1><p>Ставки за контейнер. Единая цепочка для каждого порта и склада.</p><div class="table-scroll"><table><thead><tr><th>Порт погрузки</th><th>Порт прибытия</th><th>Склад</th><th>Море, USD</th><th>ЖД, RUB</th><th>Автовывоз, RUB</th><th>Основание</th></tr></thead><tbody id="freight-rows"></tbody></table></div><p class="hint">Морская ставка 3 950 USD и часть доставки по РФ 395 000 RUB до Москвы взяты из вашего обзора. Для презентации 395 000 RUB отнесены к ЖД. Ставки ЖД до Екатеринбурга и Новосибирска — редактируемые оценки. Автовывоз до каждого склада принят равным 70 000 ₽.</p></section>
+<section id="statistics" hidden>
+<div class="heading"><h1>История цен поставщиков</h1><p>Недельные демонстрационные записи с начала декабря. Изменение цены во вкладке «Поставщики» добавляет локальную запись в историю.</p></div>
+<div class="history-filters"><label>Предложение<select id="history-offer"></select></label><label>С<input id="history-start" type="date"></label><label>По<input id="history-end" type="date"></label></div>
+<p id="history-error" class="hint" role="status"></p><div class="history-summary" id="history-summary"></div>
+<article class="chart-panel"><h2 id="history-title">Цена FOB · CNY/кг</h2><div id="history-chart"></div></article>
+<div class="table-scroll"><table><thead><tr><th>Дата</th><th>Было, CNY/кг</th><th>Стало, CNY/кг</th><th>Разница, CNY/кг</th><th>Изменение</th><th>Запись</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+</section>
+<section id="quotes" hidden>
+<div class="heading"><h1>Сырьё и LMF 180</h1><p>PTA и MEG — значения из вашего обзора за 4, 11 и 18 декабря 2026 года. Единицы приняты CNY/т. IPA (изофталевая кислота) и цены поставщиков — демонстрационные.</p></div>
+<div class="quote-toolbar"><label>Отображение<select id="quote-view"><option value="prices">Цены</option><option value="index">Динамика · общая база 100</option></select></label><details class="supplier-choices"><summary>Поставщики LMF 180 для сравнения</summary><div id="quote-selection"></div></details></div>
+<p id="quote-message" class="hint" role="status"></p>
+<div class="quote-charts" id="quote-price-charts"><article class="chart-panel"><h2>Сырьё · CNY/т</h2><div id="raw-chart"></div></article><article class="chart-panel"><h2>LMF 180 · CNY/кг</h2><div id="fiber-chart"></div></article></div>
+<article class="chart-panel" id="quote-index-panel" hidden><h2>Изменение от общей базовой даты, индекс</h2><div id="quote-index-chart"></div></article>
+<p class="hint">Индекс 100 соответствует первой общей дате наблюдений. Сравнение динамики помогает обсуждать цену; оно не учитывает рецептуру LMF, курс и условия поставки.</p>
+<details class="quote-data"><summary>Данные котировок и локальные сценарии</summary><p class="hint">Изменённые значения сохраняются в этом браузере и помечаются как локальный сценарий.</p><div class="table-scroll"><table><thead><tr><th>Неделя</th><th>PTA, CNY/т</th><th>MEG, CNY/т</th><th>IPA, CNY/т</th><th>Источник</th></tr></thead><tbody id="quote-rows"></tbody></table></div></details>
+</section>
 </main>
 <dialog id="calculation-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><div><h2 id="dialog-title"></h2><p id="dialog-subtitle"></p></div><button id="close-dialog" aria-label="Закрыть расчёт">×</button></div><p class="route-line" id="dialog-route"></p><div class="result-grid" id="dialog-totals"></div><div class="table-scroll"><table class="breakdown"><thead><tr><th>Статья</th><th>Расчёт</th><th>Себестоимость, ₽/кг</th></tr></thead><tbody id="breakdown"></tbody></table></div><p class="hint" id="dialog-note"></p></dialog>
 <script type="module">function calculate(offer, costs, rates) {
@@ -506,14 +586,78 @@ dialog {
   return {goods, sea, insurance, customsValue, duty, bank, net, vat, gross: net + vat};
 }
 
+const DAY = 86400000;
+const firstHistoryDate = '2026-12-04';
+const dateToday = () => new Date().toISOString().slice(0,10);
+const formatDate = value => new Date(value+'T00:00:00Z').toLocaleDateString('ru-RU', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).replace(/\./g,'').replace(/ г$/,'');
+function weeklyDates(end=dateToday()) {
+  const dates=[];
+  for(let day=Date.parse(firstHistoryDate); day<=Date.parse(end); day+=7*DAY) dates.push(new Date(day).toISOString().slice(0,10));
+  return dates;
+}
+function makeHistory(offer, end=dateToday()) {
+  const dates=weeklyDates(end);
+  const step=[.01,-.02,.02,-.01,0][offer.company%5];
+  return dates.map((date,index)=>({date,price:Number((offer.price+(index-dates.length+1)*step).toFixed(2)),createdAt:date+'T09:00:00.000Z',source:'Демонстрационная неделя'}));
+}
+function dailyPoints(history) {
+  const dates=new Map();
+  for(const row of [...history].sort((a,b)=>(a.createdAt||a.date).localeCompare(b.createdAt||b.date))) dates.set(row.date,{date:row.date,value:row.price});
+  return [...dates.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function normalizeSeries(series) {
+  if(!series.length || series.some(line=>!line.points.length)) return [];
+  const base=series[0].points.map(p=>p.date).sort().find(date=>series.every(line=>line.points.some(p=>p.date===date)));
+  if(!base) return [];
+  return series.map(line=>({...line,points:line.points.filter(p=>p.date>=base).map(p=>({date:p.date,value:p.value/line.points.find(b=>b.date===base).value*100}))}));
+}
+function lineChart(container,series,unit) {
+  container.replaceChildren();
+  const usable=series.filter(line=>line.points.length);
+  if(!usable.length) {const text=document.createElement('p');text.textContent='Нет наблюдений за выбранный период.';container.append(text);return;}
+  const ns='http://www.w3.org/2000/svg';
+  const node=(tag,attrs={},text)=>{const item=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))item.setAttribute(key,String(value));if(text!==undefined)item.textContent=text;return item;};
+  const width=800,height=330,left=76,right=775,top=28,bottom=270;
+  const points=usable.flatMap(line=>line.points),values=points.map(p=>p.value);
+  const dates=[...new Set(points.map(p=>p.date))].sort();
+  const start=Date.parse(dates[0]),span=Date.parse(dates.at(-1))-start;
+  const minValue=Math.min(...values),maxValue=Math.max(...values);
+  const pad=(maxValue-minValue)*.15||Math.max(maxValue*.03,.02),low=minValue-pad,high=maxValue+pad;
+  const x=date=>span?left+(Date.parse(date)-start)/span*(right-left):(left+right)/2;
+  const y=value=>bottom-(value-low)/(high-low)*(bottom-top);
+  const svg=node('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':usable.map(s=>s.name).join(', ')+' · '+unit});
+  svg.append(node('title',{},unit));
+  const number=value=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(value);
+  for(let i=0;i<5;i++) {
+    const value=low+(high-low)*i/4;
+    svg.append(node('line',{x1:left,x2:right,y1:y(value),y2:y(value),stroke:'#e1e6e9'}),node('text',{x:left-12,y:y(value)+4,'text-anchor':'end',fill:'#6b7580','font-size':13},number(value)));
+  }
+  const tickIndices=[...new Set([0,Math.floor((dates.length-1)/3),Math.floor((dates.length-1)*2/3),dates.length-1])];
+  for(const index of tickIndices)svg.append(node('text',{x:x(dates[index]),y:300,'text-anchor':'middle',fill:'#6b7580','font-size':13},formatDate(dates[index]).replace(' 2026','')));
+  const readout=document.createElement('p');readout.className='chart-readout';readout.setAttribute('aria-live','polite');readout.textContent='Наведите на точку или нажмите её, чтобы увидеть цену и дату.';
+  for(const line of usable) {
+    const sorted=[...line.points].sort((a,b)=>a.date.localeCompare(b.date));
+    svg.append(node('polyline',{points:sorted.map(p=>x(p.date)+','+y(p.value)).join(' '),fill:'none',stroke:line.color,'stroke-width':2.5}));
+    for(const p of sorted) {
+      const label=line.name+' · '+formatDate(p.date)+' · '+number(p.value)+' '+unit;
+      const point=node('circle',{cx:x(p.date),cy:y(p.value),r:4,fill:line.color,tabindex:0,'aria-label':label});point.append(node('title',{},label));
+      for(const event of ['pointerenter','focus','click'])point.addEventListener(event,()=>readout.textContent=label);
+      svg.append(point);
+    }
+  }
+  const scroll=document.createElement('div');scroll.className='chart-scroll';scroll.append(svg);container.append(scroll);
+  const legend=document.createElement('div');legend.className='chart-legend';
+  for(const line of usable) {const label=document.createElement('span');const swatch=document.createElement('i');swatch.style.background=line.color;label.append(swatch,document.createTextNode(line.name));legend.append(label);}
+  container.append(legend,readout);
+}
 
 
 const $ = selector => document.querySelector(selector);
 const money = value => new Intl.NumberFormat('ru-RU', {minimumFractionDigits:2, maximumFractionDigits:2}).format(value);
 const destinations = [
-  {id:'rat', name:'Ратмирово', rail:395000, auto:20000},
-  {id:'ekb', name:'Екатеринбург', rail:325000, auto:18000},
-  {id:'nsk', name:'Новосибирск', rail:285000, auto:16000}
+  {id:'rat', name:'Ратмирово', rail:395000, auto:70000},
+  {id:'ekb', name:'Екатеринбург', rail:325000, auto:70000},
+  {id:'nsk', name:'Новосибирск', rail:285000, auto:70000}
 ];
 const ports = ['Шанхай', 'Нинбо'];
 const materials = [
@@ -545,6 +689,17 @@ try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
   if(saved?.offers?.length && saved?.freight?.length && saved.rates && saved.costs) state = saved;
 } catch {}
+if(!state.delivery70000Applied) {
+  for(const row of state.freight)row.auto=70000;
+  state.delivery70000Applied=true;
+}
+state.history ||= {};
+for(const offer of state.offers)if(!state.history[offer.id]?.length)state.history[offer.id]=makeHistory(offer);
+state.benchmarks ||= [
+  {date:'2026-12-04',pta:6730,meg:6452,ipa:7800},
+  {date:'2026-12-11',pta:6675,meg:5895,ipa:7900},
+  {date:'2026-12-18',pta:6400,meg:5620,ipa:7850}
+];
 let selectedDetail = null;
 
 function element(tag,text,className) {
@@ -573,7 +728,7 @@ function numericInput(value,label,onSave,{positive=false,max=1000000000,decimals
     const validated = decimals ? Number(next.toFixed(2)) : next;
     if(positive && validated===0) {showError('Значение должно быть не меньше 0,01.');input.value=value ?? '';return;}
     onSave(validated);value = validated;input.value = validated;
-    showError('');persist();renderCosts();
+    showError('');persist();refreshViews();
   });
   return input;
 }
@@ -582,7 +737,7 @@ function textInput(value,label,onSave,type='text') {
   input.type=type;input.value=value;input.maxLength=200;input.setAttribute('aria-label',label);
   input.addEventListener('change',() => {
     if(type==='text' && !input.value.trim()) { input.value=value;return; }
-    onSave(input.value.trim());value=input.value.trim();persist();renderCosts();
+    onSave(input.value.trim());value=input.value.trim();persist();refreshViews();
   });
   return input;
 }
@@ -590,7 +745,7 @@ function selectInput(values,value,label,onSave) {
   const select=element('select');select.setAttribute('aria-label',label);
   for(const option of values) select.append(new Option(option,option));
   select.value=value;
-  select.addEventListener('change',() => {onSave(select.value);persist();renderCosts();});
+  select.addEventListener('change',() => {onSave(select.value);persist();refreshViews();});
   return select;
 }
 function field(parent,label,input) {
@@ -613,8 +768,9 @@ function getCalculation(offer,destination) {
 function currentViewOffers() {
   const material=$('#material-filter').value;
   const query=$('#supplier-filter').value.trim().toLocaleLowerCase('ru-RU');
-  const offers=state.offers.filter(offer=>(!material||offer.material===material)&&
-    (!query||(offer.name+' '+offer.port).toLocaleLowerCase('ru-RU').includes(query)));
+  const port=$('#port-filter').value;
+  const offers=state.offers.filter(offer=>(!material||offer.material===material)&&(!port||offer.port===port)&&
+    (!query||offer.name.toLocaleLowerCase('ru-RU').includes(query)));
   const sort=$('#sort').value;
   const mode=$('#vat-view').value;
   offers.sort((a,b) => {
@@ -643,6 +799,12 @@ function renderCosts() {
     const material=element('td');material.append(element('strong',offer.material),element('small',offer.color));
     const price=element('td');price.append(element('span',money(offer.price),'price-value'));
     if(rates)price.append(element('small','$ '+money(offer.price*rates.cny/rates.usd)+'/кг'));
+    const history=state.history[offer.id],previous=history.at(-2),last=history.at(-1);
+    const difference=previous?last.price-previous.price:null;
+    const historyButton=element('button',difference===null?'История':(difference>0?'+':'')+money(difference)+' CNY · история','history-link');
+    historyButton.type='button';historyButton.setAttribute('aria-label','История '+offer.name+' '+offer.material);
+    historyButton.addEventListener('click',()=>{$('#history-offer').value=offer.id;showTab('statistics');});
+    price.append(historyButton);
     row.append(supplier,material,element('td',offer.weight.toLocaleString('ru-RU')),price);
     for(const dest of destinations) {
       const cell=element('td');
@@ -712,12 +874,12 @@ function renderSupplierEditor() {
     const cells=[
       textInput(offer.name,'Поставщик '+offer.id,value=>{
         for(const sibling of state.offers.filter(o=>o.company===offer.company)) sibling.name=value;
-        renderSupplierEditor();
+        renderSupplierEditor();populateHistoryOffers();renderQuoteSelection();
       }),
       element('strong',offer.material),
       selectInput(['белый','микс'],offer.color,'Цвет '+offer.id,v=>offer.color=v),
       selectInput(ports,offer.port,'Порт '+offer.id,v=>offer.port=v),
-      numericInput(offer.price,'Цена '+offer.id,v=>offer.price=v,{positive:true,max:10000,decimals:true}),
+      numericInput(offer.price,'Цена '+offer.id,v=>recordPrice(offer,v),{positive:true,max:10000,decimals:true}),
       numericInput(offer.weight,'Загрузка '+offer.id,v=>offer.weight=v,{positive:true,max:100000,integer:true}),
       textInput(offer.terms,'Оплата '+offer.id,v=>offer.terms=v)
     ];
@@ -756,25 +918,117 @@ function renderExpenseEditor() {
     field($('#expenses'),label,numericInput(state.costs[key],label,v=>state.costs[key]=v,{max:['duty','vat','insurance'].includes(key)?100:100000000}));
   }
 }
-for(const button of document.querySelectorAll('[data-tab]')) {
-  button.addEventListener('click',()=>{
-    for(const id of ['cost','suppliers','freight'])$('#'+id).hidden=id!==button.dataset.tab;
-    for(const sibling of document.querySelectorAll('[data-tab]'))sibling.setAttribute('aria-current',String(sibling===button));
-  });
-}
+for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>showTab(button.dataset.tab));
 $('#settings-toggle').addEventListener('click',()=>{
   $('#settings').hidden=!$('#settings').hidden;
   $('#settings-toggle').setAttribute('aria-expanded',String(!$('#settings').hidden));
 });
 $('#fx-mode').value=state.fxMode;
 $('#fx-mode').addEventListener('change',()=>{
-  state.fxMode=$('#fx-mode').value;showError('');renderRateEditor();persist();renderCosts();
+  state.fxMode=$('#fx-mode').value;showError('');renderRateEditor();persist();refreshViews();
   if(state.fxMode!=='cbr') {$('#settings').hidden=false;$('#settings-toggle').setAttribute('aria-expanded','true');}
 });
-for(const id of ['material-filter','supplier-filter','vat-view','sort'])$('#'+id).addEventListener('input',renderCosts);
+for(const id of ['material-filter','supplier-filter','port-filter','vat-view','sort'])$('#'+id).addEventListener('input',renderCosts);
 $('#close-dialog').addEventListener('click',()=>$('#calculation-dialog').close());
 $('#calculation-dialog').addEventListener('close',()=>{selectedDetail=null;});
-renderRateEditor();renderExpenseEditor();renderSupplierEditor();renderFreightEditor();renderCosts();
+function refreshViews() {
+  renderCosts();renderStatistics();renderQuotes();
+}
+function showTab(id) {
+  for(const name of ['cost','suppliers','freight','statistics','quotes']) $('#'+name).hidden=name!==id;
+  for(const button of document.querySelectorAll('[data-tab]')) button.setAttribute('aria-current',String(button.dataset.tab===id));
+  if(id==='statistics')renderStatistics();
+  if(id==='quotes')renderQuotes();
+}
+function populateHistoryOffers() {
+  const select=$('#history-offer'),previous=select.value;
+  select.replaceChildren();
+  for(const offer of state.offers)select.append(new Option(offer.name+' · '+offer.material+' · '+offer.port,offer.id));
+  select.value=state.offers.some(o=>o.id===previous)?previous:(state.offers.find(o=>o.material==='LMF 180')||state.offers[0]).id;
+}
+function recordPrice(offer,value) {
+  if(offer.price===value)return;
+  state.history[offer.id].push({date:dateToday(),price:value,createdAt:new Date().toISOString(),source:'Локальное изменение цены'});
+  offer.price=value;
+}
+function renderStatistics() {
+  const offer=state.offers.find(o=>o.id===$('#history-offer').value);
+  if(!offer)return;
+  const start=$('#history-start').value,end=$('#history-end').value;
+  const invalid=!start||!end||start>end;
+  $('#history-error').textContent=invalid?'Укажите корректный период.':'';
+  $('#history-rows').replaceChildren();$('#history-summary').replaceChildren();
+  if(invalid){$('#history-chart').replaceChildren();return;}
+  const all=[...state.history[offer.id]].sort((a,b)=>(a.createdAt||a.date).localeCompare(b.createdAt||b.date));
+  const visible=all.filter(row=>row.date>=start&&row.date<=end);
+  $('#history-title').textContent=offer.name+' · '+offer.material+' · CNY/кг';
+  const first=visible[0],last=visible.at(-1);
+  if(first&&last) {
+    const difference=last.price-first.price,percent=difference/first.price*100;
+    for(const [label,value]of [['В начале периода',money(first.price)+' CNY/кг'],['Последняя запись',money(last.price)+' CNY/кг'],['Изменение за период',(difference>0?'+':'')+money(difference)+' CNY · '+(percent>0?'+':'')+money(percent)+'%']]) {
+      const item=element('div');item.append(element('small',label),element('strong',value));$('#history-summary').append(item);
+    }
+  }
+  lineChart($('#history-chart'),[{name:offer.name+' · '+offer.material,color:'#42668c',points:dailyPoints(visible)}],'CNY/кг');
+  for(const record of [...visible].reverse()) {
+    const index=all.indexOf(record),previous=all[index-1],difference=previous?record.price-previous.price:null;
+    const row=element('tr');
+    const date=element('td',formatDate(record.date));
+    if(record.source==='Локальное изменение цены') date.append(element('small',new Date(record.createdAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})));
+    row.append(date);
+    for(const text of [previous?money(previous.price):'—',money(record.price),difference===null?'—':(difference>0?'+':'')+money(difference),difference===null?'—':(difference>0?'+':'')+money(difference/previous.price*100)+'%',record.source])row.append(element('td',text));
+    if(difference!==null)row.cells[4].className=difference>0?'price-up':difference<0?'price-down':'';
+    $('#history-rows').append(row);
+  }
+  if(!visible.length){const row=element('tr'),cell=element('td','За выбранный период записей нет.');cell.colSpan=6;row.append(cell);$('#history-rows').append(row);}
+}
+const selectedQuotes=new Set(state.offers.filter(o=>o.material==='LMF 180').slice(0,3).map(o=>o.id));
+function renderQuoteSelection() {
+  $('#quote-selection').replaceChildren();
+  for(const offer of state.offers.filter(o=>o.material==='LMF 180')) {
+    const label=element('label'),checkbox=element('input');checkbox.type='checkbox';checkbox.checked=selectedQuotes.has(offer.id);
+    checkbox.addEventListener('change',()=>{
+      if(checkbox.checked&&selectedQuotes.size>=3){checkbox.checked=false;$('#quote-message').textContent='Для сравнения выберите до трёх поставщиков.';return;}
+      if(checkbox.checked)selectedQuotes.add(offer.id);else selectedQuotes.delete(offer.id);
+      renderQuotes();
+    });
+    label.append(checkbox,document.createTextNode(offer.name));$('#quote-selection').append(label);
+  }
+}
+function renderQuoteEditor() {
+  $('#quote-rows').replaceChildren();
+  for(const observation of state.benchmarks) {
+    const row=element('tr'),source=element('td',observation.modified?'Локальный сценарий':'PTA / MEG — обзор; IPA — демо');
+    row.append(element('td',formatDate(observation.date)));
+    for(const key of ['pta','meg','ipa']) {
+      const cell=element('td');cell.append(numericInput(observation[key],key.toUpperCase()+' '+observation.date,value=>{
+        observation[key]=value;observation.modified=true;source.textContent='Локальный сценарий';
+      },{positive:true,max:1000000}));row.append(cell);
+    }
+    row.append(source);$('#quote-rows').append(row);
+  }
+}
+function renderQuotes() {
+  const raw=[['pta','PTA','#42668c'],['meg','MEG','#b57b42'],['ipa','IPA · демо','#4b877e']].map(([key,name,color])=>({name,color,points:state.benchmarks.map(row=>({date:row.date,value:row[key]}))}));
+  const colors=['#7b628f','#af6373','#64727c'];
+  const fiber=state.offers.filter(offer=>selectedQuotes.has(offer.id)).map((offer,index)=>({name:offer.name+' · LMF 180',color:colors[index],points:dailyPoints(state.history[offer.id])}));
+  const indexMode=$('#quote-view').value==='index';
+  $('#quote-price-charts').hidden=indexMode;$('#quote-index-panel').hidden=!indexMode;
+  $('#quote-message').textContent=fiber.length?'':'Выберите поставщиков LMF 180 для сравнения.';
+  if(indexMode) {
+    const indexed=fiber.length?normalizeSeries([...raw,...fiber]):[];
+    lineChart($('#quote-index-chart'),indexed,'индекс');
+    if(fiber.length&&!indexed.length)$('#quote-message').textContent='Для индекса нужна общая базовая дата.';
+  } else {
+    lineChart($('#raw-chart'),raw,'CNY/т');lineChart($('#fiber-chart'),fiber,'CNY/кг');
+  }
+}
+
+populateHistoryOffers();renderQuoteSelection();renderQuoteEditor();
+$('#history-start').value=firstHistoryDate;$('#history-end').value=dateToday();
+for(const id of ['history-offer','history-start','history-end'])$('#'+id).addEventListener('input',renderStatistics);
+$('#quote-view').addEventListener('change',renderQuotes);
+renderRateEditor();renderExpenseEditor();renderSupplierEditor();renderFreightEditor();refreshViews();persist();
 $('#cbr-source').textContent='Исходный справочный снимок ЦБ на '+state.rates.cbr.date+'. Дата и значения могут быть обновлены вручную.';
 try {
   const response=await fetch('market/fx.json',{signal:AbortSignal.timeout(5000),cache:'no-cache'});
@@ -785,8 +1039,7 @@ try {
   if(!state.rates.cbr.manual) {
     state.rates.cbr={usd:fx.rates.USD,cny:fx.rates.CNY,date:fx.date,manual:false};
     if(state.fxMode==='cbr')renderRateEditor();
-    persist();renderCosts();
+    persist();refreshViews();
   }
-} catch {}
-</script>
+} catch {}</script>
 </body></html>
