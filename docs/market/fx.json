@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "date": "2026-12-23",
-  "requestedDate": "2026-12-23",
+  "date": "2026-12-24",
+  "requestedDate": "2026-12-24",
   "source": "Банк России",
   "sourceUrl": "https://www.cbr.ru/currency_base/daily/",
   "rates": {
-    "USD": 82.7624,
-    "CNY": 12.3063
+    "USD": 82.3316,
+    "CNY": 12.2625
   },
-  "fetchedAt": "2026-12-23T13:59:39.371Z"
+  "fetchedAt": "2026-12-24T14:02:59.365Z"
 }
