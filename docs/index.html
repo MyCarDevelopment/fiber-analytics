@@ -529,6 +529,35 @@ h1 { font-size: 29px; letter-spacing: -.7px; }
   #quote-selection { grid-template-columns: 1fr 1fr; }
   .chart-panel { padding: 14px; }
 }
+
+.table-tools { display: flex; justify-content: flex-end; margin-top: 18px; }
+#cost-workspace { min-width: 0; }
+#cost-workspace:fullscreen,
+#cost-workspace.is-expanded {
+  background: #f5f6f7;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+#cost-workspace.is-expanded { position: fixed; inset: 0; z-index: 100; }
+body.table-expanded { overflow: hidden; }
+#cost-workspace:fullscreen .cost-scroll,
+#cost-workspace.is-expanded .cost-scroll { flex: 1; max-height: none; min-height: 180px; }
+#cost-workspace:fullscreen .table-tools,
+#cost-workspace.is-expanded .table-tools { margin-top: 0; }
+.supplier-filters { grid-template-columns: 1.2fr 1fr 1fr; }
+#quotes .chart-scroll svg { min-width: 360px; max-height: 220px; }
+#quotes .chart-panel { padding: 16px; margin-bottom: 12px; }
+#quotes .chart-panel h2 { font-size: 16px; margin-bottom: 8px; }
+#quotes .chart-readout { margin-top: 10px; font-size: 12px; }
+#quotes .chart-legend { font-size: 12px; gap: 8px 16px; }
+@media(min-width:950px) { #quotes .quote-charts { grid-template-columns: 1fr 1fr; } }
+@media(max-width:650px) {
+  .supplier-filters { grid-template-columns: 1fr 1fr; }
+  .supplier-filters>label:first-child { grid-column: 1/-1; }
+  #cost-workspace.is-expanded { padding: 14px; }
+}
 </style></head>
 <body>
 <header class="topbar"><a class="brand" href="#cost">FIBER <span>ANALYTICS</span></a><span>Китай · FOB · поставки волокна</span></header>
@@ -542,14 +571,14 @@ h1 { font-size: 29px; letter-spacing: -.7px; }
 <div id="settings" class="settings" hidden>
 <h2>Курсы валют</h2><div class="field-grid" id="rate-fields"></div><p class="hint" id="cbr-source"></p><p class="hint">Investing и банковский курс заполняются вручную. <a href="https://www.investing.com/currencies/usd-rub" target="_blank" rel="noopener">Investing.com</a></p>
 <h2>Расходы и налоги</h2><div class="field-grid" id="expenses"></div>
-<p class="hint">Модель для согласования: таможенная стоимость = FOB + море + страхование. Расчётный НДС начисляется на товар, всю доставку, страхование, пошлину, сбор и банк. Фактическую базу ввозного НДС и НДС услуг следует подтвердить бухгалтерией.</p>
+<p class="hint">Модель для согласования: база пошлины по вашему Excel = товар по курсу ЦБ + морской фрахт. Страхование пересчитывается по курсу ЦБ валюты цены. Цена товара для оплаты использует выбранный курс. Расчётный НДС начисляется на товар, всю доставку, страхование, пошлину, сбор и банк. Фактическую базу ввозного НДС и НДС услуг следует подтвердить бухгалтерией.</p>
 </div>
-<div class="filters"><label>Номенклатура<select id="material-filter"><option value="">Все виды волокна</option><option>LMF 110</option><option>LMF 180</option><option>HCS/HC</option></select></label><label>Наименование поставщика<input id="supplier-filter" type="search" placeholder="Название поставщика"></label><label>Порт<select id="port-filter"><option value="">Все порты</option><option>Шанхай</option><option>Нинбо</option></select></label><label>Суммы в таблице<select id="vat-view"><option value="net">Без НДС</option><option value="gross" selected>С НДС</option></select></label><label>Порядок<select id="sort"><option value="supplier">По поставщику</option><option value="price">Цена FOB по возрастанию</option><option value="rat">Себестоимость · Ратмирово</option><option value="ekb">Себестоимость · Екатеринбург</option><option value="nsk">Себестоимость · Новосибирск</option></select></label></div>
+<div id="cost-workspace"><div class="table-tools"><button id="table-fullscreen" aria-pressed="false">На весь экран</button></div><div class="filters"><label>Номенклатура<select id="material-filter"><option value="">Все виды волокна</option><option>LMF 110</option><option>LMF 180</option><option>HCS/HC</option></select></label><label>Наименование поставщика<input id="supplier-filter" type="search" placeholder="Название поставщика"></label><label>Порт<select id="port-filter"><option value="">Все порты</option><option>Шанхай</option><option>Нинбо</option></select></label><label>Суммы в таблице<select id="vat-view"><option value="net">Без НДС</option><option value="gross" selected>С НДС</option></select></label><label>Порядок<select id="sort"><option value="supplier">По поставщику</option><option value="price">Цена FOB по возрастанию</option><option value="rat">Себестоимость · Ратмирово</option><option value="ekb">Себестоимость · Екатеринбург</option><option value="nsk">Себестоимость · Новосибирск</option></select></label></div>
 <p class="table-caption" id="offer-count"></p>
 <div class="table-scroll cost-scroll"><table class="cost-table"><thead><tr><th>Поставщик / порт</th><th>Волокно / цвет</th><th>Загрузка, кг</th><th>Цена FOB,<br>CNY/кг</th><th>Ратмирово<br><small>₽/кг</small></th><th>Екатеринбург<br><small>₽/кг</small></th><th>Новосибирск<br><small>₽/кг</small></th></tr></thead><tbody id="cost-rows"></tbody></table></div>
-<p class="hint">Стоимость рассчитывается по порту отгрузки поставщика: море до Владивостока, ЖД до выбранного региона и автовывоз до склада. Нажмите на сумму для просмотра всех расходов.</p>
+</div><p class="hint">Стоимость рассчитывается по порту отгрузки поставщика: море до Владивостока, ЖД до выбранного региона и автовывоз до склада. Нажмите на сумму для просмотра всех расходов.</p>
 </section>
-<section id="suppliers" hidden><h1>Поставщики</h1><p>10 условных компаний, у каждой три предложения. Цена FOB указана в юанях за килограмм.</p><div class="table-scroll"><table><thead><tr><th>Поставщик</th><th>Номенклатура</th><th>Цвет</th><th>Порт отгрузки</th><th>FOB, CNY/кг</th><th>Макс. загрузка, кг</th><th>Условия оплаты</th></tr></thead><tbody id="supplier-rows"></tbody></table></div></section>
+<section id="suppliers" hidden><h1>Поставщики</h1><p>10 условных компаний, у каждой три предложения. Цена FOB указана в юанях за килограмм.</p><div class="filters supplier-filters"><label>Наименование поставщика<input id="editor-supplier-filter" type="search" placeholder="Название поставщика"></label><label>Номенклатура<select id="editor-material-filter"><option value="">Все виды</option><option>LMF 110</option><option>LMF 180</option><option>HCS/HC</option></select></label><label>Порт<select id="editor-port-filter"><option value="">Все порты</option><option>Шанхай</option><option>Нинбо</option></select></label></div><div class="table-scroll"><table><thead><tr><th>Поставщик</th><th>Номенклатура</th><th>Цвет</th><th>Порт отгрузки</th><th>FOB, CNY/кг</th><th>Макс. загрузка, кг</th><th>Условия оплаты</th></tr></thead><tbody id="supplier-rows"></tbody></table></div></section>
 <section id="freight" hidden><h1>Доставка по направлениям</h1><p>Ставки за контейнер. Единая цепочка для каждого порта и склада.</p><div class="table-scroll"><table><thead><tr><th>Порт погрузки</th><th>Порт прибытия</th><th>Склад</th><th>Море, USD</th><th>ЖД, RUB</th><th>Автовывоз, RUB</th><th>Основание</th></tr></thead><tbody id="freight-rows"></tbody></table></div><p class="hint">Морская ставка 3 950 USD и часть доставки по РФ 395 000 RUB до Москвы взяты из вашего обзора. Для презентации 395 000 RUB отнесены к ЖД. Ставки ЖД до Екатеринбурга и Новосибирска — редактируемые оценки. Автовывоз до каждого склада принят равным 70 000 ₽.</p></section>
 <section id="statistics" hidden>
 <div class="heading"><h1>История цен поставщиков</h1><p>Недельные демонстрационные записи с начала декабря. Изменение цены во вкладке «Поставщики» добавляет локальную запись в историю.</p></div>
@@ -570,20 +599,26 @@ h1 { font-size: 29px; letter-spacing: -.7px; }
 </main>
 <dialog id="calculation-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><div><h2 id="dialog-title"></h2><p id="dialog-subtitle"></p></div><button id="close-dialog" aria-label="Закрыть расчёт">×</button></div><p class="route-line" id="dialog-route"></p><div class="result-grid" id="dialog-totals"></div><div class="table-scroll"><table class="breakdown"><thead><tr><th>Статья</th><th>Расчёт</th><th>Себестоимость, ₽/кг</th></tr></thead><tbody id="breakdown"></tbody></table></div><p class="hint" id="dialog-note"></p></dialog>
 <script type="module">function calculate(offer, costs, rates) {
-  const values = [...Object.values(costs), rates.usd, rates.cny, offer.price, offer.weight];
-  if (values.some(v => !Number.isFinite(v) || v < 0) || offer.price <= 0 || offer.weight <= 0 || rates.usd <= 0 || rates.cny <= 0) {
+  // The supplier invoice uses the payment rate. Customs and USD services use CBR rates.
+  const customsUsd = rates.customsUsd ?? rates.usd;
+  const customsCny = rates.customsCny ?? rates.cny;
+  const values = [...Object.values(costs), rates.usd, rates.cny, customsUsd, customsCny, offer.price, offer.weight];
+  if (values.some(v => !Number.isFinite(v) || v < 0) || offer.price <= 0 || offer.weight <= 0 || rates.usd <= 0 || rates.cny <= 0 || customsUsd <= 0 || customsCny <= 0) {
     throw Error('Проверьте суммы, курсы и загрузку. Цена, курсы и загрузка должны быть больше нуля.');
   }
   if (costs.vat > 100 || costs.duty > 100 || costs.insurance > 100) throw Error('Процент должен быть от 0 до 100.');
-  const goods = offer.price * offer.weight * (offer.currency === 'USD' ? rates.usd : rates.cny);
-  const sea = costs.sea * rates.usd;
-  const insurance = goods * costs.insurance / 100;
-  const customsValue = goods + sea + insurance;
+  const paymentRate = offer.currency === 'USD' ? rates.usd : rates.cny;
+  const customsRate = offer.currency === 'USD' ? customsUsd : customsCny;
+  const goods = offer.price * offer.weight * paymentRate;
+  const customsGoods = offer.price * offer.weight * customsRate;
+  const sea = costs.sea * customsUsd;
+  const insurance = customsGoods * costs.insurance / 100;
+  const customsValue = customsGoods + sea;
   const duty = customsValue * costs.duty / 100;
-  const bank = costs.bank * rates.usd;
+  const bank = costs.bank * customsUsd;
   const net = goods + sea + costs.rail + costs.auto + insurance + duty + costs.fee + bank;
   const vat = net * costs.vat / 100;
-  return {goods, sea, insurance, customsValue, duty, bank, net, vat, gross: net + vat};
+  return {goods, customsGoods, sea, insurance, customsValue, duty, bank, net, vat, gross: net + vat};
 }
 
 const DAY = 86400000;
@@ -611,13 +646,13 @@ function normalizeSeries(series) {
   if(!base) return [];
   return series.map(line=>({...line,points:line.points.filter(p=>p.date>=base).map(p=>({date:p.date,value:p.value/line.points.find(b=>b.date===base).value*100}))}));
 }
-function lineChart(container,series,unit) {
+function lineChart(container,series,unit,{compact=false}={}) {
   container.replaceChildren();
   const usable=series.filter(line=>line.points.length);
   if(!usable.length) {const text=document.createElement('p');text.textContent='Нет наблюдений за выбранный период.';container.append(text);return;}
   const ns='http://www.w3.org/2000/svg';
   const node=(tag,attrs={},text)=>{const item=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attrs))item.setAttribute(key,String(value));if(text!==undefined)item.textContent=text;return item;};
-  const width=800,height=330,left=76,right=775,top=28,bottom=270;
+  const width=compact?640:800,height=compact?245:330,left=compact?64:76,right=width-25,top=24,bottom=height-60;
   const points=usable.flatMap(line=>line.points),values=points.map(p=>p.value);
   const dates=[...new Set(points.map(p=>p.date))].sort();
   const start=Date.parse(dates[0]),span=Date.parse(dates.at(-1))-start;
@@ -633,7 +668,7 @@ function lineChart(container,series,unit) {
     svg.append(node('line',{x1:left,x2:right,y1:y(value),y2:y(value),stroke:'#e1e6e9'}),node('text',{x:left-12,y:y(value)+4,'text-anchor':'end',fill:'#6b7580','font-size':13},number(value)));
   }
   const tickIndices=[...new Set([0,Math.floor((dates.length-1)/3),Math.floor((dates.length-1)*2/3),dates.length-1])];
-  for(const index of tickIndices)svg.append(node('text',{x:x(dates[index]),y:300,'text-anchor':'middle',fill:'#6b7580','font-size':13},formatDate(dates[index]).replace(' 2026','')));
+  for(const index of tickIndices)svg.append(node('text',{x:x(dates[index]),y:height-30,'text-anchor':'middle',fill:'#6b7580','font-size':13},formatDate(dates[index]).replace(' 2026','')));
   const readout=document.createElement('p');readout.className='chart-readout';readout.setAttribute('aria-live','polite');readout.textContent='Наведите на точку или нажмите её, чтобы увидеть цену и дату.';
   for(const line of usable) {
     const sorted=[...line.points].sort((a,b)=>a.date.localeCompare(b.date));
@@ -763,7 +798,7 @@ function getCalculation(offer,destination) {
   const freight=state.freight.find(row=>row.port===offer.port&&row.destination===destination);
   if(!freight) throw Error('Для порта '+offer.port+' нет ставки до '+destinationName(destination)+'.');
   const costs={...state.costs,sea:freight.sea,rail:freight.rail,auto:freight.auto};
-  return {freight,costs,result:calculate(offer,costs,activeRates())};
+  return {freight,costs,result:calculate(offer,costs,{...activeRates(),customsUsd:state.rates.cbr.usd,customsCny:state.rates.cbr.cny})};
 }
 function currentViewOffers() {
   const material=$('#material-filter').value;
@@ -847,14 +882,14 @@ function populateCalculation() {
   }
   const rows=[
     ['Товар FOB',money(offer.price)+' CNY × '+offer.weight+' кг × '+rates.cny,result.goods],
-    ['Морской фрахт',money(costs.sea)+' USD × '+rates.usd,result.sea],
+    ['Морской фрахт',money(costs.sea)+' USD × '+state.rates.cbr.usd+' (ЦБ)',result.sea],
     ['ЖД по России','Ставка до '+destinationName(dest),costs.rail],
     ['Автовывоз','До склада',costs.auto],
     ['Страхование',costs.insurance+'%',result.insurance],
-    ['Таможенная стоимость · справочно','FOB + море + страхование',result.customsValue,'reference-row'],
+    ['Таможенная стоимость · справочно','Товар по ЦБ + море · база пошлины по Excel',result.customsValue,'reference-row'],
     ['Пошлина',costs.duty+'% от таможенной стоимости',result.duty],
     ['Таможенный сбор','На контейнер',costs.fee],
-    ['Банк',costs.bank+' USD × '+rates.usd,result.bank],
+    ['Банк',costs.bank+' USD × '+state.rates.cbr.usd+' (ЦБ)',result.bank],
     ['Итого без НДС','Сумма расходов',result.net,'total-row'],
     ['Расчётный НДС',costs.vat+'% от итога без НДС',result.vat],
     ['Итого с НДС','Итог без НДС + НДС',result.gross,'total-row']
@@ -869,7 +904,10 @@ function populateCalculation() {
 }
 function renderSupplierEditor() {
   $('#supplier-rows').replaceChildren();
-  for(const offer of state.offers) {
+  const name=$('#editor-supplier-filter').value.trim().toLocaleLowerCase('ru-RU');
+  const material=$('#editor-material-filter').value,port=$('#editor-port-filter').value;
+  const offers=state.offers.filter(offer=>(!name||offer.name.toLocaleLowerCase('ru-RU').includes(name))&&(!material||offer.material===material)&&(!port||offer.port===port));
+  for(const offer of offers) {
     const row=element('tr');
     const cells=[
       textInput(offer.name,'Поставщик '+offer.id,value=>{
@@ -886,6 +924,7 @@ function renderSupplierEditor() {
     for(const control of cells){const cell=element('td');cell.append(control);row.append(cell);}
     $('#supplier-rows').append(row);
   }
+  if(!offers.length){const row=element('tr'),cell=element('td','Поставщиков по выбранным условиям нет.');cell.colSpan=7;row.append(cell);$('#supplier-rows').append(row);}
 }
 function renderFreightEditor() {
   $('#freight-rows').replaceChildren();
@@ -1017,13 +1056,32 @@ function renderQuotes() {
   $('#quote-message').textContent=fiber.length?'':'Выберите поставщиков LMF 180 для сравнения.';
   if(indexMode) {
     const indexed=fiber.length?normalizeSeries([...raw,...fiber]):[];
-    lineChart($('#quote-index-chart'),indexed,'индекс');
+    lineChart($('#quote-index-chart'),indexed,'индекс',{compact:true});
     if(fiber.length&&!indexed.length)$('#quote-message').textContent='Для индекса нужна общая базовая дата.';
   } else {
-    lineChart($('#raw-chart'),raw,'CNY/т');lineChart($('#fiber-chart'),fiber,'CNY/кг');
+    lineChart($('#raw-chart'),raw,'CNY/т',{compact:true});lineChart($('#fiber-chart'),fiber,'CNY/кг',{compact:true});
   }
 }
 
+const costWorkspace=$('#cost-workspace');
+costWorkspace.append($('#calculation-dialog'));
+function updateFullscreenButton() {
+  const active=document.fullscreenElement===costWorkspace||costWorkspace.classList.contains('is-expanded');
+  $('#table-fullscreen').textContent=active?'Свернуть таблицу':'На весь экран';
+  $('#table-fullscreen').setAttribute('aria-pressed',String(active));
+}
+function closeExpandedTable() {
+  costWorkspace.classList.remove('is-expanded');document.body.classList.remove('table-expanded');updateFullscreenButton();
+}
+$('#table-fullscreen').addEventListener('click',async()=>{
+  if(document.fullscreenElement===costWorkspace){await document.exitFullscreen();return;}
+  if(costWorkspace.classList.contains('is-expanded')){closeExpandedTable();return;}
+  if(costWorkspace.requestFullscreen){try{await costWorkspace.requestFullscreen();updateFullscreenButton();return;}catch{}}
+  costWorkspace.classList.add('is-expanded');document.body.classList.add('table-expanded');updateFullscreenButton();
+});
+document.addEventListener('fullscreenchange',updateFullscreenButton);
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('#calculation-dialog').open)closeExpandedTable();});
+for(const id of ['editor-supplier-filter','editor-material-filter','editor-port-filter'])$('#'+id).addEventListener('input',renderSupplierEditor);
 populateHistoryOffers();renderQuoteSelection();renderQuoteEditor();
 $('#history-start').value=firstHistoryDate;$('#history-end').value=dateToday();
 for(const id of ['history-offer','history-start','history-end'])$('#'+id).addEventListener('input',renderStatistics);
